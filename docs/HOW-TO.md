@@ -1,4 +1,4 @@
-# How to use the Registration helper
+# How to use Darta (दर्ता)
 
 A short guide for the owner. The Nepali version is below.
 
@@ -55,7 +55,7 @@ Your registrations are only on this phone. Once a week, tap **Download backup** 
 
 ---
 
-# रजिस्ट्रेसन सहायक कसरी प्रयोग गर्ने
+# दर्ता (Darta) कसरी प्रयोग गर्ने
 
 ## १. एपलाई फोनमा राख्नुहोस्
 1. फोनको Chrome मा एपको वेब ठेगाना खोल्नुहोस्।

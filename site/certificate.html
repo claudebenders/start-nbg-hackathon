@@ -3,21 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#1f5c4a">
-  <title>Certificates</title>
+  <meta name="theme-color" content="#ffffff">
+  <title>Certificates · Darta</title>
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <style>
     .visually-hidden { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
     @page { size: A4; margin: 15mm; }
     * { box-sizing: border-box; }
-    body { margin: 0; background: #e9e6df; color: #1d1d1b; font: 17px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
-    .bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; padding: 0.6rem 1rem; background: #faf8f3; border-bottom: 1px solid #d9d4c7; }
-    .bar a, .bar button { display: inline-flex; align-items: center; min-height: 44px; padding: 0.5rem 1rem; border-radius: 6px; border: 1px solid #1f5c4a; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; color: #1f5c4a; background: transparent; }
-    .bar button.primary { color: #faf8f3; background: #1f5c4a; }
+    body { margin: 0; background: #eef1f5; color: #0f1a2e; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    .bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; padding: 0.75rem 1rem; background: #fff; border-bottom: 1px solid #e6eaf0; }
+    .bar a, .bar button { display: inline-flex; align-items: center; min-height: 44px; padding: 0.5rem 1rem; border-radius: 10px; border: 0; font: inherit; font-weight: 600; font-size: 0.93rem; text-decoration: none; cursor: pointer; color: #2d4f8e; background: #edf2fb; }
+    .bar button.primary { color: #fff; background: #2d4f8e; }
     .bar [hidden] { display: none; }
     #cert-status { max-width: 210mm; margin: 1rem auto; padding: 0 1rem; }
     #cert-status:empty { display: none; }
-    .refusal, .left-out { padding: 0.8rem 1rem; border: 1px solid #8a5a00; background: #fff4d6; color: #5c3d00; border-radius: 6px; }
+    .refusal, .left-out { padding: 0.85rem 1rem; border: 1px solid #f3dfb0; background: #fff7e6; color: #5c3d00; border-radius: 10px; }
     .refusal h1 { font-size: 1.3rem; margin: 0 0 0.5rem; }
     .cert-page {
       width: 210mm; max-width: 100%; min-height: 297mm; margin: 1rem auto; padding: 15mm;
