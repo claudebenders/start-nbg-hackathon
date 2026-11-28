@@ -1,32 +1,7134 @@
 [
   {
     "name": "Standard job: living room, two coats, nearby",
-    "input": { "areaM2": 40, "coats": 2, "distanceKm": 5 },
-    "expected": { "net": 1000.0, "vat": 190.0, "gross": 1190.0 },
+    "input": {
+      "areaM2": 40,
+      "coats": 2,
+      "distanceKm": 5
+    },
+    "expected": {
+      "net": 1000,
+      "vat": 190,
+      "gross": 1190
+    },
     "confirmedBy": "Owner, from last month's invoice for a comparable job"
   },
   {
     "name": "Small job: the minimum order applies",
-    "input": { "areaM2": 8, "coats": 1, "distanceKm": 5 },
-    "expected": { "net": 150.0, "vat": 28.5, "gross": 178.5 },
+    "input": {
+      "areaM2": 8,
+      "coats": 1,
+      "distanceKm": 5
+    },
+    "expected": {
+      "net": 150,
+      "vat": 28.5,
+      "gross": 178.5
+    },
     "confirmedBy": "Owner: 'I never leave the workshop for less than 150 net'"
   },
   {
     "name": "Far away: travel is charged beyond 10 km",
-    "input": { "areaM2": 60, "coats": 1, "distanceKm": 30 },
-    "expected": { "net": 762.0, "vat": 144.78, "gross": 906.78 },
+    "input": {
+      "areaM2": 60,
+      "coats": 1,
+      "distanceKm": 30
+    },
+    "expected": {
+      "net": 762,
+      "vat": 144.78,
+      "gross": 906.78
+    },
     "confirmedBy": "Owner, worked through on paper during the interview"
   },
   {
     "name": "Exactly at the free travel limit: no travel charge",
-    "input": { "areaM2": 25, "coats": 2, "distanceKm": 10 },
-    "expected": { "net": 625.0, "vat": 118.75, "gross": 743.75 },
+    "input": {
+      "areaM2": 25,
+      "coats": 2,
+      "distanceKm": 10
+    },
+    "expected": {
+      "net": 625,
+      "vat": 118.75,
+      "gross": 743.75
+    },
     "confirmedBy": "Owner: 'up to and including 10 km is free'"
   },
   {
     "name": "Big job: 10% off labour over 100 m²",
-    "input": { "areaM2": 120, "coats": 1, "distanceKm": 0 },
-    "expected": { "net": 1350.0, "vat": 256.5, "gross": 1606.5 },
+    "input": {
+      "areaM2": 120,
+      "coats": 1,
+      "distanceKm": 0
+    },
+    "expected": {
+      "net": 1350,
+      "vat": 256.5,
+      "gross": 1606.5
+    },
     "confirmedBy": "Owner, said in the interview"
+  },
+  {
+    "name": "Parser EN: full English message",
+    "helper": "parseRegistration",
+    "input": {
+      "text": "Hi! My name is Sita Rai. I am from Pokhara. I want to join the caregiver course for 3 months. My number is 9800000001 and email sita.rai@mail.test",
+      "courses": [
+        {
+          "name": "Caregiver",
+          "keywords": [
+            "caregiver",
+            "care giver",
+            "केयरगिभर"
+          ]
+        },
+        {
+          "name": "Palliative Care",
+          "keywords": [
+            "palliative",
+            "प्यालिएटिभ"
+          ]
+        },
+        {
+          "name": "Old Age Care",
+          "keywords": [
+            "old age",
+            "elderly",
+            "jestha nagarik",
+            "बृद्ध"
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "fullName": "Sita Rai",
+      "phone": "9800000001",
+      "email": "sita.rai@mail.test",
+      "address": "Pokhara",
+      "duration": "3 months",
+      "trainingType": "Caregiver",
+      "status": "inquired",
+      "remarks": "want to join",
+      "unsure": [
+        "address"
+      ]
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Parser NE romanised: mero naam ... ho, ... bata, mahina",
+    "helper": "parseRegistration",
+    "input": {
+      "text": "Namaste didi, mero naam ramesh thapa ho. Chitwan bata. 3 mahina ko palliative course garna man cha. 9800000002",
+      "courses": [
+        {
+          "name": "Caregiver",
+          "keywords": [
+            "caregiver",
+            "care giver",
+            "केयरगिभर"
+          ]
+        },
+        {
+          "name": "Palliative Care",
+          "keywords": [
+            "palliative",
+            "प्यालिएटिभ"
+          ]
+        },
+        {
+          "name": "Old Age Care",
+          "keywords": [
+            "old age",
+            "elderly",
+            "jestha nagarik",
+            "बृद्ध"
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "fullName": "Ramesh Thapa",
+      "phone": "9800000002",
+      "email": "",
+      "address": "Chitwan",
+      "duration": "3 months",
+      "trainingType": "Palliative Care",
+      "status": "inquired",
+      "remarks": "garna man",
+      "unsure": []
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Parser Devanagari: name, address label, digits and course keyword",
+    "helper": "parseRegistration",
+    "input": {
+      "text": "नमस्ते, मेरो नाम सीता राई हो। ठेगाना: धरान। बृद्ध हेरचाह तालिम ३ महिना। फोन ९८०००००००३",
+      "courses": [
+        {
+          "name": "Caregiver",
+          "keywords": [
+            "caregiver",
+            "care giver",
+            "केयरगिभर"
+          ]
+        },
+        {
+          "name": "Palliative Care",
+          "keywords": [
+            "palliative",
+            "प्यालिएटिभ"
+          ]
+        },
+        {
+          "name": "Old Age Care",
+          "keywords": [
+            "old age",
+            "elderly",
+            "jestha nagarik",
+            "बृद्ध"
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "fullName": "सीता राई",
+      "phone": "9800000003",
+      "address": "धरान",
+      "duration": "3 months",
+      "trainingType": "Old Age Care",
+      "remarks": "हेरचाह",
+      "unsure": []
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Parser mixed: romanised label with Devanagari course word",
+    "helper": "parseRegistration",
+    "input": {
+      "text": "naam: Gita Shrestha\nप्यालिएटिभ ko lagi 2 hapta\nbutwal bata",
+      "courses": [
+        {
+          "name": "Caregiver",
+          "keywords": [
+            "caregiver",
+            "care giver",
+            "केयरगिभर"
+          ]
+        },
+        {
+          "name": "Palliative Care",
+          "keywords": [
+            "palliative",
+            "प्यालिएटिभ"
+          ]
+        },
+        {
+          "name": "Old Age Care",
+          "keywords": [
+            "old age",
+            "elderly",
+            "jestha nagarik",
+            "बृद्ध"
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "fullName": "Gita Shrestha",
+      "address": "butwal",
+      "duration": "2 weeks",
+      "trainingType": "Palliative Care",
+      "remarks": "lagi",
+      "unsure": []
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Parser form lines: labels with colons, +977 with dashes",
+    "helper": "parseRegistration",
+    "input": {
+      "text": "Name: Anita Gurung\nAddress: Lakeside-6, Pokhara\nPhone: +977 980-000-0004\nCourse: Old age care\nDuration: 6 months",
+      "courses": [
+        {
+          "name": "Caregiver",
+          "keywords": [
+            "caregiver",
+            "care giver",
+            "केयरगिभर"
+          ]
+        },
+        {
+          "name": "Palliative Care",
+          "keywords": [
+            "palliative",
+            "प्यालिएटिभ"
+          ]
+        },
+        {
+          "name": "Old Age Care",
+          "keywords": [
+            "old age",
+            "elderly",
+            "jestha nagarik",
+            "बृद्ध"
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "fullName": "Anita Gurung",
+      "phone": "9800000004",
+      "address": "Lakeside-6, Pokhara",
+      "duration": "6 months",
+      "trainingType": "Old Age Care",
+      "remarks": "",
+      "unsure": []
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Parser missing fields: only a name, the rest stays empty",
+    "helper": "parseRegistration",
+    "input": {
+      "text": "My name is Hari Bista",
+      "courses": [
+        {
+          "name": "Caregiver",
+          "keywords": [
+            "caregiver",
+            "care giver",
+            "केयरगिभर"
+          ]
+        },
+        {
+          "name": "Palliative Care",
+          "keywords": [
+            "palliative",
+            "प्यालिएटिभ"
+          ]
+        },
+        {
+          "name": "Old Age Care",
+          "keywords": [
+            "old age",
+            "elderly",
+            "jestha nagarik",
+            "बृद्ध"
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "fullName": "Hari Bista",
+      "phone": "",
+      "email": "",
+      "address": "",
+      "duration": "",
+      "trainingType": "",
+      "status": "inquired",
+      "remarks": "",
+      "unsure": []
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Parser no name: fullName empty and flagged",
+    "helper": "parseRegistration",
+    "input": {
+      "text": "hello, I want to know the fee for caregiver course",
+      "courses": [
+        {
+          "name": "Caregiver",
+          "keywords": [
+            "caregiver",
+            "care giver",
+            "केयरगिभर"
+          ]
+        },
+        {
+          "name": "Palliative Care",
+          "keywords": [
+            "palliative",
+            "प्यालिएटिभ"
+          ]
+        },
+        {
+          "name": "Old Age Care",
+          "keywords": [
+            "old age",
+            "elderly",
+            "jestha nagarik",
+            "बृद्ध"
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "fullName": "",
+      "trainingType": "Caregiver",
+      "remarks": "want to know the fee",
+      "unsure": [
+        "fullName"
+      ]
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Parser phone in Devanagari digits with spaces",
+    "helper": "parseRegistration",
+    "input": {
+      "text": "नाम: राम केसी\nमोबाइल ९८० ००० ०००५",
+      "courses": []
+    },
+    "expected": {
+      "fullName": "राम केसी",
+      "phone": "9800000005",
+      "remarks": "मोबाइल",
+      "unsure": []
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Parser phone with +977 and spaces",
+    "helper": "parseRegistration",
+    "input": {
+      "text": "Name: Bina Lama, contact +977 9800000006",
+      "courses": []
+    },
+    "expected": {
+      "fullName": "Bina Lama",
+      "phone": "9800000006",
+      "unsure": []
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Parser 977 prefix without plus",
+    "helper": "parseRegistration",
+    "input": {
+      "text": "naam Dipak Rana, 9779800000016",
+      "courses": []
+    },
+    "expected": {
+      "fullName": "Dipak Rana",
+      "phone": "9800000016",
+      "unsure": []
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Parser two different phones: first kept, second in remarks, flagged",
+    "helper": "parseRegistration",
+    "input": {
+      "text": "Name: Sunita Magar. Phone 9800000008 or 9700000009",
+      "courses": []
+    },
+    "expected": {
+      "fullName": "Sunita Magar",
+      "phone": "9800000008",
+      "remarks": "or 9700000009",
+      "unsure": [
+        "phone"
+      ]
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Parser number too short for a mobile: phone empty and flagged",
+    "helper": "parseRegistration",
+    "input": {
+      "text": "Name: Kiran Tamang, number 98000001",
+      "courses": []
+    },
+    "expected": {
+      "fullName": "Kiran Tamang",
+      "phone": "",
+      "remarks": "98000001",
+      "unsure": [
+        "phone"
+      ]
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Parser no courses in Settings: training type stays empty",
+    "helper": "parseRegistration",
+    "input": {
+      "text": "Name: Puja Karki, caregiver course 3 months",
+      "courses": []
+    },
+    "expected": {
+      "fullName": "Puja Karki",
+      "trainingType": "",
+      "duration": "3 months",
+      "remarks": "caregiver",
+      "unsure": []
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Parser two courses mentioned: first one picked, flagged",
+    "helper": "parseRegistration",
+    "input": {
+      "text": "Name: Laxmi Bhatta. palliative or elderly care?",
+      "courses": [
+        {
+          "name": "Caregiver",
+          "keywords": [
+            "caregiver",
+            "care giver",
+            "केयरगिभर"
+          ]
+        },
+        {
+          "name": "Palliative Care",
+          "keywords": [
+            "palliative",
+            "प्यालिएटिभ"
+          ]
+        },
+        {
+          "name": "Old Age Care",
+          "keywords": [
+            "old age",
+            "elderly",
+            "jestha nagarik",
+            "बृद्ध"
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "fullName": "Laxmi Bhatta",
+      "trainingType": "Palliative Care",
+      "remarks": "or elderly care",
+      "unsure": [
+        "trainingType"
+      ]
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Parser Nepali number word: dui hapta is 2 weeks",
+    "helper": "parseRegistration",
+    "input": {
+      "text": "naam Mina Thapa, dui hapta",
+      "courses": []
+    },
+    "expected": {
+      "fullName": "Mina Thapa",
+      "duration": "2 weeks",
+      "unsure": []
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Parser range: 2-3 mahina",
+    "helper": "parseRegistration",
+    "input": {
+      "text": "naam Nabin Khadka, 2-3 mahina",
+      "courses": []
+    },
+    "expected": {
+      "fullName": "Nabin Khadka",
+      "duration": "2-3 months",
+      "unsure": []
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Parser two different durations: first kept, flagged",
+    "helper": "parseRegistration",
+    "input": {
+      "text": "Name: Rita Sah. 1 month or 3 months",
+      "courses": []
+    },
+    "expected": {
+      "fullName": "Rita Sah",
+      "duration": "1 month",
+      "remarks": "or 3 months",
+      "unsure": [
+        "duration"
+      ]
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Parser Devanagari place joined to bata",
+    "helper": "parseRegistration",
+    "input": {
+      "text": "म पोखराबाट हो, मेरो नाम गीता हो",
+      "courses": []
+    },
+    "expected": {
+      "fullName": "गीता",
+      "address": "पोखरा",
+      "remarks": "",
+      "unsure": []
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Parser 'from TikTok' is not an address",
+    "helper": "parseRegistration",
+    "input": {
+      "text": "Name: Asha Rai. Saw your post from TikTok",
+      "courses": []
+    },
+    "expected": {
+      "fullName": "Asha Rai",
+      "address": "",
+      "remarks": "Saw your post from TikTok",
+      "unsure": []
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Parser email lowercased, two emails flagged",
+    "helper": "parseRegistration",
+    "input": {
+      "text": "Name: Sabina Gurung. Email Sabina.G@Mail.Test or sabina2@mail.test",
+      "courses": []
+    },
+    "expected": {
+      "fullName": "Sabina Gurung",
+      "email": "sabina.g@mail.test",
+      "remarks": "or sabina2@mail.test",
+      "unsure": [
+        "email"
+      ]
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Parser more than four name words: first four kept, flagged",
+    "helper": "parseRegistration",
+    "input": {
+      "text": "Name: Sita Kumari Rai Interested Student",
+      "courses": []
+    },
+    "expected": {
+      "fullName": "Sita Kumari Rai Interested",
+      "remarks": "Student",
+      "unsure": [
+        "fullName"
+      ]
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Parser empty text",
+    "helper": "parseRegistration",
+    "input": {
+      "text": "",
+      "courses": []
+    },
+    "expected": {
+      "fullName": "",
+      "phone": "",
+      "email": "",
+      "address": "",
+      "duration": "",
+      "trainingType": "",
+      "status": "inquired",
+      "remarks": "",
+      "unsure": [
+        "fullName"
+      ]
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Tidy: drops times and Seen, joins a broken line",
+    "helper": "tidyChatText",
+    "input": {
+      "text": "i want to join the\ncaregiver course\n10:42 AM\nSeen"
+    },
+    "expected": {
+      "value": "i want to join the caregiver course"
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Tidy: drops reaction labels, emoji-only lines and trailing times",
+    "helper": "tidyChatText",
+    "input": {
+      "text": "Name: Sita Rai 9:05 PM\nYou reacted ❤️ to their message\n👍\nDelivered\nAddress: Pokhara"
+    },
+    "expected": {
+      "value": "Name: Sita Rai\nAddress: Pokhara"
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "amountDue: fee minus all payments",
+    "helper": "amountDue",
+    "input": {
+      "record": {
+        "fee": 20000,
+        "payments": [
+          {
+            "amount": 5000,
+            "date": "2026-11-01"
+          },
+          {
+            "amount": 2500,
+            "date": "2026-11-15"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "value": 12500
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "amountDue: overpaid is 0, not negative",
+    "helper": "amountDue",
+    "input": {
+      "record": {
+        "fee": 10000,
+        "payments": [
+          {
+            "amount": 12000,
+            "date": "2026-11-01"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "value": 0
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "amountDue: no fee entered means unknown (null)",
+    "helper": "amountDue",
+    "input": {
+      "record": {
+        "fee": null,
+        "payments": []
+      }
+    },
+    "expected": {
+      "value": null
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Email: unpaid, due today, confirmed address -> send",
+    "helper": "emailDecision",
+    "input": {
+      "record": {
+        "sn": 7,
+        "fullName": "Kamala Testa",
+        "phone": "9800000007",
+        "address": "",
+        "duration": "",
+        "trainingType": "Caregiver",
+        "status": "enrolled",
+        "remarks": "",
+        "email": "kamala.testa@mail.test",
+        "emailConfirmed": true,
+        "fee": 20000,
+        "payments": [
+          {
+            "amount": 5000,
+            "date": "2026-11-01"
+          }
+        ],
+        "dueDate": "2026-12-01",
+        "nextFollowUp": "",
+        "emailsPaused": false,
+        "createdAt": "2026-11-01",
+        "source": "text",
+        "statusDates": {},
+        "lang": "en"
+      },
+      "today": "2026-12-01",
+      "settings": {
+        "emailRepeatDays": 3,
+        "emailMaxRepeats": 2,
+        "emailsPaused": false
+      },
+      "sentLog": []
+    },
+    "expected": {
+      "send": true,
+      "reason": "due-today",
+      "kind": "due-today",
+      "amountDue": 15000
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Email: repeat N days after the first email",
+    "helper": "emailDecision",
+    "input": {
+      "record": {
+        "sn": 7,
+        "fullName": "Kamala Testa",
+        "phone": "9800000007",
+        "address": "",
+        "duration": "",
+        "trainingType": "Caregiver",
+        "status": "enrolled",
+        "remarks": "",
+        "email": "kamala.testa@mail.test",
+        "emailConfirmed": true,
+        "fee": 20000,
+        "payments": [
+          {
+            "amount": 5000,
+            "date": "2026-11-01"
+          }
+        ],
+        "dueDate": "2026-12-01",
+        "nextFollowUp": "",
+        "emailsPaused": false,
+        "createdAt": "2026-11-01",
+        "source": "text",
+        "statusDates": {},
+        "lang": "en"
+      },
+      "today": "2026-12-04",
+      "settings": {
+        "emailRepeatDays": 3,
+        "emailMaxRepeats": 2,
+        "emailsPaused": false
+      },
+      "sentLog": [
+        {
+          "sn": 7,
+          "date": "2026-12-01",
+          "kind": "due-today",
+          "result": "sent"
+        }
+      ]
+    },
+    "expected": {
+      "send": true,
+      "reason": "repeat",
+      "kind": "repeat",
+      "repeat": 1
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Email: between repeat days -> not a send day",
+    "helper": "emailDecision",
+    "input": {
+      "record": {
+        "sn": 7,
+        "fullName": "Kamala Testa",
+        "phone": "9800000007",
+        "address": "",
+        "duration": "",
+        "trainingType": "Caregiver",
+        "status": "enrolled",
+        "remarks": "",
+        "email": "kamala.testa@mail.test",
+        "emailConfirmed": true,
+        "fee": 20000,
+        "payments": [
+          {
+            "amount": 5000,
+            "date": "2026-11-01"
+          }
+        ],
+        "dueDate": "2026-12-01",
+        "nextFollowUp": "",
+        "emailsPaused": false,
+        "createdAt": "2026-11-01",
+        "source": "text",
+        "statusDates": {},
+        "lang": "en"
+      },
+      "today": "2026-12-05",
+      "settings": {
+        "emailRepeatDays": 3,
+        "emailMaxRepeats": 2,
+        "emailsPaused": false
+      },
+      "sentLog": [
+        {
+          "sn": 7,
+          "date": "2026-12-01",
+          "kind": "due-today",
+          "result": "sent"
+        }
+      ]
+    },
+    "expected": {
+      "send": false,
+      "reason": "not-due"
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Email: after the last repeat -> max-repeats",
+    "helper": "emailDecision",
+    "input": {
+      "record": {
+        "sn": 7,
+        "fullName": "Kamala Testa",
+        "phone": "9800000007",
+        "address": "",
+        "duration": "",
+        "trainingType": "Caregiver",
+        "status": "enrolled",
+        "remarks": "",
+        "email": "kamala.testa@mail.test",
+        "emailConfirmed": true,
+        "fee": 20000,
+        "payments": [
+          {
+            "amount": 5000,
+            "date": "2026-11-01"
+          }
+        ],
+        "dueDate": "2026-12-01",
+        "nextFollowUp": "",
+        "emailsPaused": false,
+        "createdAt": "2026-11-01",
+        "source": "text",
+        "statusDates": {},
+        "lang": "en"
+      },
+      "today": "2026-12-10",
+      "settings": {
+        "emailRepeatDays": 3,
+        "emailMaxRepeats": 2,
+        "emailsPaused": false
+      },
+      "sentLog": [
+        {
+          "sn": 7,
+          "date": "2026-12-01",
+          "kind": "due-today",
+          "result": "sent"
+        }
+      ]
+    },
+    "expected": {
+      "send": false,
+      "reason": "max-repeats"
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Email: repeats not set in Settings -> no repeat",
+    "helper": "emailDecision",
+    "input": {
+      "record": {
+        "sn": 7,
+        "fullName": "Kamala Testa",
+        "phone": "9800000007",
+        "address": "",
+        "duration": "",
+        "trainingType": "Caregiver",
+        "status": "enrolled",
+        "remarks": "",
+        "email": "kamala.testa@mail.test",
+        "emailConfirmed": true,
+        "fee": 20000,
+        "payments": [
+          {
+            "amount": 5000,
+            "date": "2026-11-01"
+          }
+        ],
+        "dueDate": "2026-12-01",
+        "nextFollowUp": "",
+        "emailsPaused": false,
+        "createdAt": "2026-11-01",
+        "source": "text",
+        "statusDates": {},
+        "lang": "en"
+      },
+      "today": "2026-12-04",
+      "settings": {
+        "emailRepeatDays": null,
+        "emailMaxRepeats": null
+      },
+      "sentLog": [
+        {
+          "sn": 7,
+          "date": "2026-12-01",
+          "kind": "due-today",
+          "result": "sent"
+        }
+      ]
+    },
+    "expected": {
+      "send": false,
+      "reason": "repeats-not-configured"
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Email: before the due date -> not-due",
+    "helper": "emailDecision",
+    "input": {
+      "record": {
+        "sn": 7,
+        "fullName": "Kamala Testa",
+        "phone": "9800000007",
+        "address": "",
+        "duration": "",
+        "trainingType": "Caregiver",
+        "status": "enrolled",
+        "remarks": "",
+        "email": "kamala.testa@mail.test",
+        "emailConfirmed": true,
+        "fee": 20000,
+        "payments": [
+          {
+            "amount": 5000,
+            "date": "2026-11-01"
+          }
+        ],
+        "dueDate": "2026-12-01",
+        "nextFollowUp": "",
+        "emailsPaused": false,
+        "createdAt": "2026-11-01",
+        "source": "text",
+        "statusDates": {},
+        "lang": "en"
+      },
+      "today": "2026-11-30",
+      "settings": {
+        "emailRepeatDays": 3,
+        "emailMaxRepeats": 2,
+        "emailsPaused": false
+      },
+      "sentLog": []
+    },
+    "expected": {
+      "send": false,
+      "reason": "not-due"
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Email: paid in full -> paid",
+    "helper": "emailDecision",
+    "input": {
+      "record": {
+        "sn": 7,
+        "fullName": "Kamala Testa",
+        "phone": "9800000007",
+        "address": "",
+        "duration": "",
+        "trainingType": "Caregiver",
+        "status": "enrolled",
+        "remarks": "",
+        "email": "kamala.testa@mail.test",
+        "emailConfirmed": true,
+        "fee": 20000,
+        "payments": [
+          {
+            "amount": 20000,
+            "date": "2026-11-20"
+          }
+        ],
+        "dueDate": "2026-12-01",
+        "nextFollowUp": "",
+        "emailsPaused": false,
+        "createdAt": "2026-11-01",
+        "source": "text",
+        "statusDates": {},
+        "lang": "en"
+      },
+      "today": "2026-12-01",
+      "settings": {
+        "emailRepeatDays": 3,
+        "emailMaxRepeats": 2,
+        "emailsPaused": false
+      },
+      "sentLog": []
+    },
+    "expected": {
+      "send": false,
+      "reason": "paid"
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Email: no email address -> no-email",
+    "helper": "emailDecision",
+    "input": {
+      "record": {
+        "sn": 7,
+        "fullName": "Kamala Testa",
+        "phone": "9800000007",
+        "address": "",
+        "duration": "",
+        "trainingType": "Caregiver",
+        "status": "enrolled",
+        "remarks": "",
+        "email": "",
+        "emailConfirmed": false,
+        "fee": 20000,
+        "payments": [
+          {
+            "amount": 5000,
+            "date": "2026-11-01"
+          }
+        ],
+        "dueDate": "2026-12-01",
+        "nextFollowUp": "",
+        "emailsPaused": false,
+        "createdAt": "2026-11-01",
+        "source": "text",
+        "statusDates": {},
+        "lang": "en"
+      },
+      "today": "2026-12-01",
+      "settings": {
+        "emailRepeatDays": 3,
+        "emailMaxRepeats": 2,
+        "emailsPaused": false
+      },
+      "sentLog": []
+    },
+    "expected": {
+      "send": false,
+      "reason": "no-email"
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Email: address not confirmed yet -> email-not-confirmed",
+    "helper": "emailDecision",
+    "input": {
+      "record": {
+        "sn": 7,
+        "fullName": "Kamala Testa",
+        "phone": "9800000007",
+        "address": "",
+        "duration": "",
+        "trainingType": "Caregiver",
+        "status": "enrolled",
+        "remarks": "",
+        "email": "kamala.testa@mail.test",
+        "emailConfirmed": false,
+        "fee": 20000,
+        "payments": [
+          {
+            "amount": 5000,
+            "date": "2026-11-01"
+          }
+        ],
+        "dueDate": "2026-12-01",
+        "nextFollowUp": "",
+        "emailsPaused": false,
+        "createdAt": "2026-11-01",
+        "source": "text",
+        "statusDates": {},
+        "lang": "en"
+      },
+      "today": "2026-12-01",
+      "settings": {
+        "emailRepeatDays": 3,
+        "emailMaxRepeats": 2,
+        "emailsPaused": false
+      },
+      "sentLog": []
+    },
+    "expected": {
+      "send": false,
+      "reason": "email-not-confirmed"
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Email: paused for this person -> paused",
+    "helper": "emailDecision",
+    "input": {
+      "record": {
+        "sn": 7,
+        "fullName": "Kamala Testa",
+        "phone": "9800000007",
+        "address": "",
+        "duration": "",
+        "trainingType": "Caregiver",
+        "status": "enrolled",
+        "remarks": "",
+        "email": "kamala.testa@mail.test",
+        "emailConfirmed": true,
+        "fee": 20000,
+        "payments": [
+          {
+            "amount": 5000,
+            "date": "2026-11-01"
+          }
+        ],
+        "dueDate": "2026-12-01",
+        "nextFollowUp": "",
+        "emailsPaused": true,
+        "createdAt": "2026-11-01",
+        "source": "text",
+        "statusDates": {},
+        "lang": "en"
+      },
+      "today": "2026-12-01",
+      "settings": {
+        "emailRepeatDays": 3,
+        "emailMaxRepeats": 2,
+        "emailsPaused": false
+      },
+      "sentLog": []
+    },
+    "expected": {
+      "send": false,
+      "reason": "paused"
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Email: paused for everyone -> all-paused",
+    "helper": "emailDecision",
+    "input": {
+      "record": {
+        "sn": 7,
+        "fullName": "Kamala Testa",
+        "phone": "9800000007",
+        "address": "",
+        "duration": "",
+        "trainingType": "Caregiver",
+        "status": "enrolled",
+        "remarks": "",
+        "email": "kamala.testa@mail.test",
+        "emailConfirmed": true,
+        "fee": 20000,
+        "payments": [
+          {
+            "amount": 5000,
+            "date": "2026-11-01"
+          }
+        ],
+        "dueDate": "2026-12-01",
+        "nextFollowUp": "",
+        "emailsPaused": false,
+        "createdAt": "2026-11-01",
+        "source": "text",
+        "statusDates": {},
+        "lang": "en"
+      },
+      "today": "2026-12-01",
+      "settings": {
+        "emailRepeatDays": 3,
+        "emailMaxRepeats": 2,
+        "emailsPaused": true
+      },
+      "sentLog": []
+    },
+    "expected": {
+      "send": false,
+      "reason": "all-paused"
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Email: already sent today -> already-sent-today",
+    "helper": "emailDecision",
+    "input": {
+      "record": {
+        "sn": 7,
+        "fullName": "Kamala Testa",
+        "phone": "9800000007",
+        "address": "",
+        "duration": "",
+        "trainingType": "Caregiver",
+        "status": "enrolled",
+        "remarks": "",
+        "email": "kamala.testa@mail.test",
+        "emailConfirmed": true,
+        "fee": 20000,
+        "payments": [
+          {
+            "amount": 5000,
+            "date": "2026-11-01"
+          }
+        ],
+        "dueDate": "2026-12-01",
+        "nextFollowUp": "",
+        "emailsPaused": false,
+        "createdAt": "2026-11-01",
+        "source": "text",
+        "statusDates": {},
+        "lang": "en"
+      },
+      "today": "2026-12-01",
+      "settings": {
+        "emailRepeatDays": 3,
+        "emailMaxRepeats": 2,
+        "emailsPaused": false
+      },
+      "sentLog": [
+        {
+          "sn": 7,
+          "date": "2026-12-01",
+          "kind": "due-today",
+          "result": "sent"
+        }
+      ]
+    },
+    "expected": {
+      "send": false,
+      "reason": "already-sent-today"
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Email: a failed send today does not block a retry",
+    "helper": "emailDecision",
+    "input": {
+      "record": {
+        "sn": 7,
+        "fullName": "Kamala Testa",
+        "phone": "9800000007",
+        "address": "",
+        "duration": "",
+        "trainingType": "Caregiver",
+        "status": "enrolled",
+        "remarks": "",
+        "email": "kamala.testa@mail.test",
+        "emailConfirmed": true,
+        "fee": 20000,
+        "payments": [
+          {
+            "amount": 5000,
+            "date": "2026-11-01"
+          }
+        ],
+        "dueDate": "2026-12-01",
+        "nextFollowUp": "",
+        "emailsPaused": false,
+        "createdAt": "2026-11-01",
+        "source": "text",
+        "statusDates": {},
+        "lang": "en"
+      },
+      "today": "2026-12-01",
+      "settings": {
+        "emailRepeatDays": 3,
+        "emailMaxRepeats": 2,
+        "emailsPaused": false
+      },
+      "sentLog": [
+        {
+          "sn": 7,
+          "date": "2026-12-01",
+          "kind": "due-today",
+          "result": "failed"
+        }
+      ]
+    },
+    "expected": {
+      "send": true,
+      "reason": "due-today"
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Email: no due date -> no-due-date",
+    "helper": "emailDecision",
+    "input": {
+      "record": {
+        "sn": 7,
+        "fullName": "Kamala Testa",
+        "phone": "9800000007",
+        "address": "",
+        "duration": "",
+        "trainingType": "Caregiver",
+        "status": "enrolled",
+        "remarks": "",
+        "email": "kamala.testa@mail.test",
+        "emailConfirmed": true,
+        "fee": 20000,
+        "payments": [
+          {
+            "amount": 5000,
+            "date": "2026-11-01"
+          }
+        ],
+        "dueDate": "",
+        "nextFollowUp": "",
+        "emailsPaused": false,
+        "createdAt": "2026-11-01",
+        "source": "text",
+        "statusDates": {},
+        "lang": "en"
+      },
+      "today": "2026-12-01",
+      "settings": {
+        "emailRepeatDays": 3,
+        "emailMaxRepeats": 2,
+        "emailsPaused": false
+      },
+      "sentLog": []
+    },
+    "expected": {
+      "send": false,
+      "reason": "no-due-date"
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Email: still inquired -> inquired",
+    "helper": "emailDecision",
+    "input": {
+      "record": {
+        "sn": 7,
+        "fullName": "Kamala Testa",
+        "phone": "9800000007",
+        "address": "",
+        "duration": "",
+        "trainingType": "Caregiver",
+        "status": "inquired",
+        "remarks": "",
+        "email": "kamala.testa@mail.test",
+        "emailConfirmed": true,
+        "fee": 20000,
+        "payments": [
+          {
+            "amount": 5000,
+            "date": "2026-11-01"
+          }
+        ],
+        "dueDate": "2026-12-01",
+        "nextFollowUp": "",
+        "emailsPaused": false,
+        "createdAt": "2026-11-01",
+        "source": "text",
+        "statusDates": {},
+        "lang": "en"
+      },
+      "today": "2026-12-01",
+      "settings": {
+        "emailRepeatDays": 3,
+        "emailMaxRepeats": 2,
+        "emailsPaused": false
+      },
+      "sentLog": []
+    },
+    "expected": {
+      "send": false,
+      "reason": "inquired"
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Email: no fee entered -> no-fee",
+    "helper": "emailDecision",
+    "input": {
+      "record": {
+        "sn": 7,
+        "fullName": "Kamala Testa",
+        "phone": "9800000007",
+        "address": "",
+        "duration": "",
+        "trainingType": "Caregiver",
+        "status": "enrolled",
+        "remarks": "",
+        "email": "kamala.testa@mail.test",
+        "emailConfirmed": true,
+        "fee": null,
+        "payments": [
+          {
+            "amount": 5000,
+            "date": "2026-11-01"
+          }
+        ],
+        "dueDate": "2026-12-01",
+        "nextFollowUp": "",
+        "emailsPaused": false,
+        "createdAt": "2026-11-01",
+        "source": "text",
+        "statusDates": {},
+        "lang": "en"
+      },
+      "today": "2026-12-01",
+      "settings": {
+        "emailRepeatDays": 3,
+        "emailMaxRepeats": 2,
+        "emailsPaused": false
+      },
+      "sentLog": []
+    },
+    "expected": {
+      "send": false,
+      "reason": "no-fee"
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Email: due date passed and nothing sent yet -> late-first",
+    "helper": "emailDecision",
+    "input": {
+      "record": {
+        "sn": 7,
+        "fullName": "Kamala Testa",
+        "phone": "9800000007",
+        "address": "",
+        "duration": "",
+        "trainingType": "Caregiver",
+        "status": "enrolled",
+        "remarks": "",
+        "email": "kamala.testa@mail.test",
+        "emailConfirmed": true,
+        "fee": 20000,
+        "payments": [
+          {
+            "amount": 5000,
+            "date": "2026-11-01"
+          }
+        ],
+        "dueDate": "2026-12-01",
+        "nextFollowUp": "",
+        "emailsPaused": false,
+        "createdAt": "2026-11-01",
+        "source": "text",
+        "statusDates": {},
+        "lang": "en"
+      },
+      "today": "2026-12-04",
+      "settings": {
+        "emailRepeatDays": null,
+        "emailMaxRepeats": null
+      },
+      "sentLog": []
+    },
+    "expected": {
+      "send": true,
+      "reason": "late-first",
+      "kind": "late-first",
+      "amountDue": 15000
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Email: a failed send does not count as the first email",
+    "helper": "emailDecision",
+    "input": {
+      "record": {
+        "sn": 7,
+        "fullName": "Kamala Testa",
+        "phone": "9800000007",
+        "address": "",
+        "duration": "",
+        "trainingType": "Caregiver",
+        "status": "enrolled",
+        "remarks": "",
+        "email": "kamala.testa@mail.test",
+        "emailConfirmed": true,
+        "fee": 20000,
+        "payments": [
+          {
+            "amount": 5000,
+            "date": "2026-11-01"
+          }
+        ],
+        "dueDate": "2026-12-01",
+        "nextFollowUp": "",
+        "emailsPaused": false,
+        "createdAt": "2026-11-01",
+        "source": "text",
+        "statusDates": {},
+        "lang": "en"
+      },
+      "today": "2026-12-04",
+      "settings": {
+        "emailRepeatDays": 3,
+        "emailMaxRepeats": 2,
+        "emailsPaused": false
+      },
+      "sentLog": [
+        {
+          "sn": 7,
+          "date": "2026-12-01",
+          "kind": "due-today",
+          "result": "failed"
+        }
+      ]
+    },
+    "expected": {
+      "send": true,
+      "reason": "late-first"
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Email: repeats count from a late first email",
+    "helper": "emailDecision",
+    "input": {
+      "record": {
+        "sn": 7,
+        "fullName": "Kamala Testa",
+        "phone": "9800000007",
+        "address": "",
+        "duration": "",
+        "trainingType": "Caregiver",
+        "status": "enrolled",
+        "remarks": "",
+        "email": "kamala.testa@mail.test",
+        "emailConfirmed": true,
+        "fee": 20000,
+        "payments": [
+          {
+            "amount": 5000,
+            "date": "2026-11-01"
+          }
+        ],
+        "dueDate": "2026-12-01",
+        "nextFollowUp": "",
+        "emailsPaused": false,
+        "createdAt": "2026-11-01",
+        "source": "text",
+        "statusDates": {},
+        "lang": "en"
+      },
+      "today": "2026-12-08",
+      "settings": {
+        "emailRepeatDays": 3,
+        "emailMaxRepeats": 2,
+        "emailsPaused": false
+      },
+      "sentLog": [
+        {
+          "sn": 7,
+          "date": "2026-12-05",
+          "kind": "late-first",
+          "result": "sent"
+        }
+      ]
+    },
+    "expected": {
+      "send": true,
+      "reason": "repeat",
+      "kind": "repeat",
+      "repeat": 1
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Email: after a late first email, due date + repeat days is not a send day",
+    "helper": "emailDecision",
+    "input": {
+      "record": {
+        "sn": 7,
+        "fullName": "Kamala Testa",
+        "phone": "9800000007",
+        "address": "",
+        "duration": "",
+        "trainingType": "Caregiver",
+        "status": "enrolled",
+        "remarks": "",
+        "email": "kamala.testa@mail.test",
+        "emailConfirmed": true,
+        "fee": 20000,
+        "payments": [
+          {
+            "amount": 5000,
+            "date": "2026-11-01"
+          }
+        ],
+        "dueDate": "2026-12-01",
+        "nextFollowUp": "",
+        "emailsPaused": false,
+        "createdAt": "2026-11-01",
+        "source": "text",
+        "statusDates": {},
+        "lang": "en"
+      },
+      "today": "2026-12-07",
+      "settings": {
+        "emailRepeatDays": 3,
+        "emailMaxRepeats": 2,
+        "emailsPaused": false
+      },
+      "sentLog": [
+        {
+          "sn": 7,
+          "date": "2026-12-05",
+          "kind": "late-first",
+          "result": "sent"
+        }
+      ]
+    },
+    "expected": {
+      "send": false,
+      "reason": "not-due"
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Email: completed but unpaid -> still emailed",
+    "helper": "emailDecision",
+    "input": {
+      "record": {
+        "sn": 7,
+        "fullName": "Kamala Testa",
+        "phone": "9800000007",
+        "address": "",
+        "duration": "",
+        "trainingType": "Caregiver",
+        "status": "completed",
+        "remarks": "",
+        "email": "kamala.testa@mail.test",
+        "emailConfirmed": true,
+        "fee": 20000,
+        "payments": [
+          {
+            "amount": 5000,
+            "date": "2026-11-01"
+          }
+        ],
+        "dueDate": "2026-12-01",
+        "nextFollowUp": "",
+        "emailsPaused": false,
+        "createdAt": "2026-11-01",
+        "source": "text",
+        "statusDates": {},
+        "lang": "en"
+      },
+      "today": "2026-12-01",
+      "settings": {
+        "emailRepeatDays": 3,
+        "emailMaxRepeats": 2,
+        "emailsPaused": false
+      },
+      "sentLog": []
+    },
+    "expected": {
+      "send": true,
+      "reason": "due-today"
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Reminders: inquired with next follow-up date",
+    "helper": "remindersFor",
+    "input": {
+      "record": {
+        "sn": 7,
+        "fullName": "Kamala Testa",
+        "phone": "9800000007",
+        "address": "",
+        "duration": "",
+        "trainingType": "Caregiver",
+        "status": "inquired",
+        "remarks": "",
+        "email": "kamala.testa@mail.test",
+        "emailConfirmed": true,
+        "fee": 20000,
+        "payments": [
+          {
+            "amount": 5000,
+            "date": "2026-11-01"
+          }
+        ],
+        "dueDate": "2026-12-01",
+        "nextFollowUp": "2026-12-03",
+        "emailsPaused": false,
+        "createdAt": "2026-11-01",
+        "source": "text",
+        "statusDates": {},
+        "lang": "en"
+      },
+      "today": "2026-11-28",
+      "settings": {}
+    },
+    "expected": {
+      "value": [
+        {
+          "kind": "follow-up",
+          "date": "2026-12-03",
+          "overdue": false,
+          "title": "Follow up: Kamala Testa",
+          "details": "SN: 7\nName: Kamala Testa\nCourse: Caregiver\nPhone: 9800000007"
+        }
+      ]
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Reminders: follow-up from created date + follow-up days",
+    "helper": "remindersFor",
+    "input": {
+      "record": {
+        "sn": 7,
+        "fullName": "Kamala Testa",
+        "phone": "",
+        "address": "",
+        "duration": "",
+        "trainingType": "",
+        "status": "inquired",
+        "remarks": "",
+        "email": "kamala.testa@mail.test",
+        "emailConfirmed": true,
+        "fee": 20000,
+        "payments": [
+          {
+            "amount": 5000,
+            "date": "2026-11-01"
+          }
+        ],
+        "dueDate": "2026-12-01",
+        "nextFollowUp": "",
+        "emailsPaused": false,
+        "createdAt": "2026-11-20",
+        "source": "text",
+        "statusDates": {},
+        "lang": "en"
+      },
+      "today": "2026-11-28",
+      "settings": {
+        "followUpDays": 5
+      }
+    },
+    "expected": {
+      "value": [
+        {
+          "kind": "follow-up",
+          "date": "2026-11-25",
+          "overdue": true,
+          "title": "Follow up: Kamala Testa",
+          "details": "SN: 7\nName: Kamala Testa"
+        }
+      ]
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Reminders: no follow-up date and no follow-up days set -> none",
+    "helper": "remindersFor",
+    "input": {
+      "record": {
+        "sn": 7,
+        "fullName": "Kamala Testa",
+        "phone": "9800000007",
+        "address": "",
+        "duration": "",
+        "trainingType": "Caregiver",
+        "status": "inquired",
+        "remarks": "",
+        "email": "kamala.testa@mail.test",
+        "emailConfirmed": true,
+        "fee": 20000,
+        "payments": [
+          {
+            "amount": 5000,
+            "date": "2026-11-01"
+          }
+        ],
+        "dueDate": "2026-12-01",
+        "nextFollowUp": "",
+        "emailsPaused": false,
+        "createdAt": "2026-11-01",
+        "source": "text",
+        "statusDates": {},
+        "lang": "en"
+      },
+      "today": "2026-11-28",
+      "settings": {
+        "followUpDays": null
+      }
+    },
+    "expected": {
+      "value": []
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Reminders: enrolled and unpaid -> payment reminder on due date",
+    "helper": "remindersFor",
+    "input": {
+      "record": {
+        "sn": 7,
+        "fullName": "Kamala Testa",
+        "phone": "9800000007",
+        "address": "",
+        "duration": "",
+        "trainingType": "Caregiver",
+        "status": "enrolled",
+        "remarks": "",
+        "email": "kamala.testa@mail.test",
+        "emailConfirmed": true,
+        "fee": 20000,
+        "payments": [
+          {
+            "amount": 5000,
+            "date": "2026-11-01"
+          }
+        ],
+        "dueDate": "2026-12-01",
+        "nextFollowUp": "",
+        "emailsPaused": false,
+        "createdAt": "2026-11-01",
+        "source": "text",
+        "statusDates": {},
+        "lang": "en"
+      },
+      "today": "2026-11-28",
+      "settings": {}
+    },
+    "expected": {
+      "value": [
+        {
+          "kind": "payment",
+          "date": "2026-12-01",
+          "overdue": false,
+          "title": "Payment due: Kamala Testa",
+          "details": "SN: 7\nName: Kamala Testa\nCourse: Caregiver\nPhone: 9800000007\nAmount due: NPR 15000\nDue date: 2026-12-01"
+        }
+      ]
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Reminders: enrolled and paid -> none",
+    "helper": "remindersFor",
+    "input": {
+      "record": {
+        "sn": 7,
+        "fullName": "Kamala Testa",
+        "phone": "9800000007",
+        "address": "",
+        "duration": "",
+        "trainingType": "Caregiver",
+        "status": "enrolled",
+        "remarks": "",
+        "email": "kamala.testa@mail.test",
+        "emailConfirmed": true,
+        "fee": 20000,
+        "payments": [
+          {
+            "amount": 20000,
+            "date": "2026-11-20"
+          }
+        ],
+        "dueDate": "2026-12-01",
+        "nextFollowUp": "",
+        "emailsPaused": false,
+        "createdAt": "2026-11-01",
+        "source": "text",
+        "statusDates": {},
+        "lang": "en"
+      },
+      "today": "2026-11-28",
+      "settings": {}
+    },
+    "expected": {
+      "value": []
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Reminders: completed and unpaid -> payment reminder",
+    "helper": "remindersFor",
+    "input": {
+      "record": {
+        "sn": 7,
+        "fullName": "Kamala Testa",
+        "phone": "",
+        "address": "",
+        "duration": "",
+        "trainingType": "",
+        "status": "completed",
+        "remarks": "",
+        "email": "kamala.testa@mail.test",
+        "emailConfirmed": true,
+        "fee": 20000,
+        "payments": [
+          {
+            "amount": 5000,
+            "date": "2026-11-01"
+          }
+        ],
+        "dueDate": "2026-12-01",
+        "nextFollowUp": "",
+        "emailsPaused": false,
+        "createdAt": "2026-11-01",
+        "source": "text",
+        "statusDates": {},
+        "lang": "en"
+      },
+      "today": "2026-12-02",
+      "settings": {}
+    },
+    "expected": {
+      "value": [
+        {
+          "kind": "payment",
+          "date": "2026-12-01",
+          "overdue": true,
+          "title": "Payment due: Kamala Testa",
+          "details": "SN: 7\nName: Kamala Testa\nAmount due: NPR 15000\nDue date: 2026-12-01"
+        }
+      ]
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Reminders: follow-ups used up -> no follow-up",
+    "helper": "remindersFor",
+    "input": {
+      "record": {
+        "sn": 7,
+        "fullName": "Kamala Testa",
+        "phone": "9800000007",
+        "address": "",
+        "duration": "",
+        "trainingType": "Caregiver",
+        "status": "inquired",
+        "remarks": "",
+        "email": "kamala.testa@mail.test",
+        "emailConfirmed": true,
+        "fee": 20000,
+        "payments": [
+          {
+            "amount": 5000,
+            "date": "2026-11-01"
+          }
+        ],
+        "dueDate": "2026-12-01",
+        "nextFollowUp": "2026-12-03",
+        "emailsPaused": false,
+        "createdAt": "2026-11-01",
+        "source": "text",
+        "statusDates": {},
+        "lang": "en",
+        "followUpsDone": 2
+      },
+      "today": "2026-11-28",
+      "settings": {
+        "followUpDays": 5,
+        "maxFollowUps": 2
+      }
+    },
+    "expected": {
+      "value": []
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Reminders: after a follow-up, the created-date rule no longer applies",
+    "helper": "remindersFor",
+    "input": {
+      "record": {
+        "sn": 7,
+        "fullName": "Kamala Testa",
+        "phone": "9800000007",
+        "address": "",
+        "duration": "",
+        "trainingType": "Caregiver",
+        "status": "inquired",
+        "remarks": "",
+        "email": "kamala.testa@mail.test",
+        "emailConfirmed": true,
+        "fee": 20000,
+        "payments": [
+          {
+            "amount": 5000,
+            "date": "2026-11-01"
+          }
+        ],
+        "dueDate": "2026-12-01",
+        "nextFollowUp": "",
+        "emailsPaused": false,
+        "createdAt": "2026-11-01",
+        "source": "text",
+        "statusDates": {},
+        "lang": "en",
+        "followUpsDone": 1
+      },
+      "today": "2026-11-28",
+      "settings": {
+        "followUpDays": 5,
+        "maxFollowUps": null
+      }
+    },
+    "expected": {
+      "value": []
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Followed up: count goes up, next date = today + follow-up days",
+    "helper": "markFollowedUp",
+    "input": {
+      "record": {
+        "sn": 7,
+        "fullName": "Kamala Testa",
+        "phone": "9800000007",
+        "address": "",
+        "duration": "",
+        "trainingType": "Caregiver",
+        "status": "inquired",
+        "remarks": "",
+        "email": "kamala.testa@mail.test",
+        "emailConfirmed": true,
+        "fee": 20000,
+        "payments": [
+          {
+            "amount": 5000,
+            "date": "2026-11-01"
+          }
+        ],
+        "dueDate": "2026-12-01",
+        "nextFollowUp": "2026-11-28",
+        "emailsPaused": false,
+        "createdAt": "2026-11-01",
+        "source": "text",
+        "statusDates": {},
+        "lang": "en"
+      },
+      "today": "2026-11-28",
+      "settings": {
+        "followUpDays": 5,
+        "maxFollowUps": 3
+      }
+    },
+    "expected": {
+      "followUpsDone": 1,
+      "nextFollowUp": "2026-12-03",
+      "status": "inquired",
+      "sn": 7
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Followed up: last allowed follow-up -> no next date",
+    "helper": "markFollowedUp",
+    "input": {
+      "record": {
+        "sn": 7,
+        "fullName": "Kamala Testa",
+        "phone": "9800000007",
+        "address": "",
+        "duration": "",
+        "trainingType": "Caregiver",
+        "status": "inquired",
+        "remarks": "",
+        "email": "kamala.testa@mail.test",
+        "emailConfirmed": true,
+        "fee": 20000,
+        "payments": [
+          {
+            "amount": 5000,
+            "date": "2026-11-01"
+          }
+        ],
+        "dueDate": "2026-12-01",
+        "nextFollowUp": "2026-11-28",
+        "emailsPaused": false,
+        "createdAt": "2026-11-01",
+        "source": "text",
+        "statusDates": {},
+        "lang": "en",
+        "followUpsDone": 2
+      },
+      "today": "2026-11-28",
+      "settings": {
+        "followUpDays": 5,
+        "maxFollowUps": 3
+      }
+    },
+    "expected": {
+      "followUpsDone": 3,
+      "nextFollowUp": ""
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Followed up: follow-up days not set -> no next date",
+    "helper": "markFollowedUp",
+    "input": {
+      "record": {
+        "sn": 7,
+        "fullName": "Kamala Testa",
+        "phone": "9800000007",
+        "address": "",
+        "duration": "",
+        "trainingType": "Caregiver",
+        "status": "inquired",
+        "remarks": "",
+        "email": "kamala.testa@mail.test",
+        "emailConfirmed": true,
+        "fee": 20000,
+        "payments": [
+          {
+            "amount": 5000,
+            "date": "2026-11-01"
+          }
+        ],
+        "dueDate": "2026-12-01",
+        "nextFollowUp": "2026-11-28",
+        "emailsPaused": false,
+        "createdAt": "2026-11-01",
+        "source": "text",
+        "statusDates": {},
+        "lang": "en",
+        "followUpsDone": 0
+      },
+      "today": "2026-11-28",
+      "settings": {
+        "followUpDays": null,
+        "maxFollowUps": null
+      }
+    },
+    "expected": {
+      "followUpsDone": 1,
+      "nextFollowUp": ""
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Google Calendar link: all-day event on the reminder date",
+    "helper": "googleCalendarUrl",
+    "input": {
+      "reminder": {
+        "kind": "follow-up",
+        "date": "2026-12-31",
+        "title": "Follow up: Kamala Testa",
+        "details": "SN: 7\nName: Kamala Testa"
+      }
+    },
+    "expected": {
+      "value": "https://calendar.google.com/calendar/render?action=TEMPLATE&text=Follow%20up%3A%20Kamala%20Testa&dates=20261231/20270101&details=SN%3A%207%0AName%3A%20Kamala%20Testa"
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": ".ics: all-day event, escaped text, 9:00 alarm, CRLF",
+    "helper": "icsText",
+    "input": {
+      "reminder": {
+        "kind": "payment",
+        "date": "2026-12-01",
+        "title": "Payment due: Kamala Testa",
+        "details": "SN: 7\nAmount due: NPR 15000, by 1 Dec"
+      },
+      "uid": "sn-7-payment-2026-12-01@registration-helper",
+      "stamp": "20261128T090000Z"
+    },
+    "expected": {
+      "value": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Registration Helper//EN\r\nCALSCALE:GREGORIAN\r\nMETHOD:PUBLISH\r\nBEGIN:VEVENT\r\nUID:sn-7-payment-2026-12-01@registration-helper\r\nDTSTAMP:20261128T090000Z\r\nDTSTART;VALUE=DATE:20261201\r\nDTEND;VALUE=DATE:20261202\r\nSUMMARY:Payment due: Kamala Testa\r\nDESCRIPTION:SN: 7\\nAmount due: NPR 15000\\, by 1 Dec\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:Payment due: Kamala Testa\r\nTRIGGER:PT9H\r\nEND:VALARM\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": ".ics: long lines are folded at 75 octets",
+    "helper": "icsText",
+    "input": {
+      "reminder": {
+        "kind": "follow-up",
+        "date": "2026-12-01",
+        "title": "Follow up: Kamala Testa",
+        "details": "Remarks: wants a morning class near the bus park, will call back after the festival"
+      },
+      "uid": "u1",
+      "stamp": "20261128T090000Z"
+    },
+    "expected": {
+      "value": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Registration Helper//EN\r\nCALSCALE:GREGORIAN\r\nMETHOD:PUBLISH\r\nBEGIN:VEVENT\r\nUID:u1\r\nDTSTAMP:20261128T090000Z\r\nDTSTART;VALUE=DATE:20261201\r\nDTEND;VALUE=DATE:20261202\r\nSUMMARY:Follow up: Kamala Testa\r\nDESCRIPTION:Remarks: wants a morning class near the bus park\\, will call ba\r\n ck after the festival\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:Follow up: Kamala Testa\r\nTRIGGER:PT9H\r\nEND:VALARM\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Template: known placeholders filled, unknown ones left visible",
+    "helper": "fillTemplate",
+    "input": {
+      "template": "Namaste {name}, {course} fee due: NPR {amountDue}. {paymentInstructions}",
+      "values": {
+        "name": "Kamala Testa",
+        "course": "Caregiver",
+        "amountDue": 15000
+      }
+    },
+    "expected": {
+      "value": "Namaste Kamala Testa, Caregiver fee due: NPR 15000. {paymentInstructions}"
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "WhatsApp link: 977 prefix and encoded text",
+    "helper": "whatsappUrl",
+    "input": {
+      "phone": "980-000-0007",
+      "text": "Namaste Kamala, fee: NPR 15000"
+    },
+    "expected": {
+      "value": "https://wa.me/9779800000007?text=Namaste%20Kamala%2C%20fee%3A%20NPR%2015000"
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "WhatsApp link: not a mobile number -> empty",
+    "helper": "whatsappUrl",
+    "input": {
+      "phone": "01-4400000",
+      "text": "Namaste"
+    },
+    "expected": {
+      "value": ""
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "SMS link: +977 and body",
+    "helper": "smsUrl",
+    "input": {
+      "phone": "9800000007",
+      "text": "Namaste Kamala"
+    },
+    "expected": {
+      "value": "sms:+9779800000007?body=Namaste%20Kamala"
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "CSV: BOM, main columns then helper columns, quoting, CRLF",
+    "helper": "toCsv",
+    "input": {
+      "records": [
+        {
+          "sn": 2,
+          "fullName": "Kamala Testa",
+          "phone": "9800000007",
+          "address": "Lakeside, Pokhara",
+          "duration": "3 months",
+          "trainingType": "Caregiver",
+          "status": "enrolled",
+          "remarks": "said \"morning\"",
+          "email": "kamala.testa@mail.test",
+          "fee": 20000,
+          "payments": [
+            {
+              "amount": 5000,
+              "date": "2026-11-01"
+            }
+          ],
+          "dueDate": "2026-12-01",
+          "nextFollowUp": ""
+        },
+        {
+          "sn": 1,
+          "fullName": "सीता राई",
+          "phone": "",
+          "address": "",
+          "duration": "",
+          "trainingType": "",
+          "status": "inquired",
+          "remarks": "",
+          "email": "",
+          "fee": null,
+          "payments": [],
+          "dueDate": "",
+          "nextFollowUp": "2026-12-03"
+        }
+      ]
+    },
+    "expected": {
+      "value": "﻿SN,Full Name,Phone Number,Address,Interested duration of training,Type of training,Status,Remarks,Email,Fee,Amount paid,Amount due,Due date,Next follow-up\r\n1,सीता राई,,,,,inquired,,,,,,,2026-12-03\r\n2,Kamala Testa,9800000007,\"Lakeside, Pokhara\",3 months,Caregiver,enrolled,\"said \"\"morning\"\"\",kamala.testa@mail.test,20000,5000,15000,2026-12-01,\r\n"
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Agenda: overdue, due today and coming up are split by date",
+    "helper": "groupReminders",
+    "input": {
+      "items": [
+        {
+          "sn": 3,
+          "reminder": {
+            "kind": "follow-up",
+            "date": "2026-11-30",
+            "title": "Follow up: Bina Testa",
+            "details": "SN: 3"
+          }
+        },
+        {
+          "sn": 5,
+          "reminder": {
+            "kind": "payment",
+            "date": "2026-11-28",
+            "title": "Payment due: Chet Testa",
+            "details": "SN: 5"
+          }
+        },
+        {
+          "sn": 2,
+          "reminder": {
+            "kind": "follow-up",
+            "date": "2026-11-25",
+            "title": "Follow up: Asha Testa",
+            "details": "SN: 2"
+          }
+        }
+      ],
+      "today": "2026-11-28"
+    },
+    "expected": {
+      "overdue": [
+        {
+          "sn": 2,
+          "reminder": {
+            "kind": "follow-up",
+            "date": "2026-11-25",
+            "title": "Follow up: Asha Testa",
+            "details": "SN: 2"
+          },
+          "daysOverdue": 3
+        }
+      ],
+      "dueToday": [
+        {
+          "sn": 5,
+          "reminder": {
+            "kind": "payment",
+            "date": "2026-11-28",
+            "title": "Payment due: Chet Testa",
+            "details": "SN: 5"
+          }
+        }
+      ],
+      "upcoming": [
+        {
+          "sn": 3,
+          "reminder": {
+            "kind": "follow-up",
+            "date": "2026-11-30",
+            "title": "Follow up: Bina Testa",
+            "details": "SN: 3"
+          }
+        }
+      ]
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Agenda: oldest overdue first; same date puts payments first, then lower SN",
+    "helper": "groupReminders",
+    "input": {
+      "items": [
+        {
+          "sn": 9,
+          "reminder": {
+            "kind": "follow-up",
+            "date": "2026-11-27",
+            "title": "Follow up: Gopal Testa",
+            "details": "SN: 9"
+          }
+        },
+        {
+          "sn": 8,
+          "reminder": {
+            "kind": "follow-up",
+            "date": "2026-11-28",
+            "title": "Follow up: Hem Testa",
+            "details": "SN: 8"
+          }
+        },
+        {
+          "sn": 1,
+          "reminder": {
+            "kind": "payment",
+            "date": "2026-11-27",
+            "title": "Payment due: Asha Testa",
+            "details": "SN: 1"
+          }
+        },
+        {
+          "sn": 6,
+          "reminder": {
+            "kind": "payment",
+            "date": "2026-11-28",
+            "title": "Payment due: Fulmaya Testa",
+            "details": "SN: 6"
+          }
+        },
+        {
+          "sn": 4,
+          "reminder": {
+            "kind": "follow-up",
+            "date": "2026-11-20",
+            "title": "Follow up: Dil Testa",
+            "details": "SN: 4"
+          }
+        }
+      ],
+      "today": "2026-11-28"
+    },
+    "expected": {
+      "overdue": [
+        {
+          "sn": 4,
+          "reminder": {
+            "kind": "follow-up",
+            "date": "2026-11-20",
+            "title": "Follow up: Dil Testa",
+            "details": "SN: 4"
+          },
+          "daysOverdue": 8
+        },
+        {
+          "sn": 1,
+          "reminder": {
+            "kind": "payment",
+            "date": "2026-11-27",
+            "title": "Payment due: Asha Testa",
+            "details": "SN: 1"
+          },
+          "daysOverdue": 1
+        },
+        {
+          "sn": 9,
+          "reminder": {
+            "kind": "follow-up",
+            "date": "2026-11-27",
+            "title": "Follow up: Gopal Testa",
+            "details": "SN: 9"
+          },
+          "daysOverdue": 1
+        }
+      ],
+      "dueToday": [
+        {
+          "sn": 6,
+          "reminder": {
+            "kind": "payment",
+            "date": "2026-11-28",
+            "title": "Payment due: Fulmaya Testa",
+            "details": "SN: 6"
+          }
+        },
+        {
+          "sn": 8,
+          "reminder": {
+            "kind": "follow-up",
+            "date": "2026-11-28",
+            "title": "Follow up: Hem Testa",
+            "details": "SN: 8"
+          }
+        }
+      ],
+      "upcoming": []
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Agenda: a reminder without a real date is left out",
+    "helper": "groupReminders",
+    "input": {
+      "items": [
+        {
+          "sn": 1,
+          "reminder": {
+            "kind": "follow-up",
+            "date": "",
+            "title": "Follow up: Asha Testa",
+            "details": "SN: 1"
+          }
+        },
+        {
+          "sn": 2,
+          "reminder": {
+            "kind": "payment",
+            "date": "2026-02-30",
+            "title": "Payment due: Bina Testa",
+            "details": "SN: 2"
+          }
+        }
+      ],
+      "today": "2026-11-28"
+    },
+    "expected": {
+      "overdue": [],
+      "dueToday": [],
+      "upcoming": []
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Today counts: follow-ups and payments due today, overdue and coming up",
+    "helper": "summarizeReminders",
+    "input": {
+      "groups": {
+        "overdue": [
+          {
+            "sn": 1,
+            "reminder": {
+              "kind": "payment",
+              "date": "2026-11-20"
+            },
+            "daysOverdue": 8
+          },
+          {
+            "sn": 2,
+            "reminder": {
+              "kind": "follow-up",
+              "date": "2026-11-26"
+            },
+            "daysOverdue": 2
+          },
+          {
+            "sn": 3,
+            "reminder": {
+              "kind": "follow-up",
+              "date": "2026-11-27"
+            },
+            "daysOverdue": 1
+          }
+        ],
+        "dueToday": [
+          {
+            "sn": 4,
+            "reminder": {
+              "kind": "payment",
+              "date": "2026-11-28"
+            }
+          },
+          {
+            "sn": 5,
+            "reminder": {
+              "kind": "follow-up",
+              "date": "2026-11-28"
+            }
+          },
+          {
+            "sn": 6,
+            "reminder": {
+              "kind": "follow-up",
+              "date": "2026-11-28"
+            }
+          }
+        ],
+        "upcoming": [
+          {
+            "sn": 7,
+            "reminder": {
+              "kind": "payment",
+              "date": "2026-12-05"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "overdue": 3,
+      "followUpsToday": 2,
+      "paymentsToday": 1,
+      "upcoming": 1
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Message: English payment message filled in, amount with Indian grouping",
+    "helper": "buildMessage",
+    "input": {
+      "record": {
+        "sn": 7,
+        "fullName": "Kamala Testa",
+        "phone": "9800000007",
+        "address": "",
+        "duration": "",
+        "trainingType": "Caregiver",
+        "status": "enrolled",
+        "remarks": "",
+        "email": "",
+        "emailConfirmed": false,
+        "fee": 20000,
+        "payments": [
+          {
+            "amount": 5000,
+            "date": "2026-11-01"
+          }
+        ],
+        "dueDate": "2026-12-01",
+        "nextFollowUp": "",
+        "emailsPaused": false,
+        "createdAt": "2026-11-01",
+        "source": "text",
+        "statusDates": {},
+        "lang": "en",
+        "followUpsDone": 0
+      },
+      "kind": "payment",
+      "settings": {
+        "templates": {
+          "followUp": {
+            "en": "Hello {name}, are you still interested in {course}?",
+            "ne": "नमस्ते {name}, {course} तालिममा अझै रुचि छ?"
+          },
+          "payment": {
+            "en": "Hello {name}, NPR {amountDue} for {course} is due on {dueDate}. {paymentInstructions}",
+            "ne": ""
+          }
+        },
+        "paymentInstructions": "Pay at the office counter."
+      }
+    },
+    "expected": {
+      "ok": true,
+      "lang": "en",
+      "text": "Hello Kamala Testa, NPR 15,000 for Caregiver is due on 2026-12-01. Pay at the office counter.",
+      "missing": []
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Message: both languages, English first, blank line, then Nepali",
+    "helper": "buildMessage",
+    "input": {
+      "record": {
+        "sn": 7,
+        "fullName": "Kamala Testa",
+        "phone": "9800000007",
+        "address": "",
+        "duration": "",
+        "trainingType": "Caregiver",
+        "status": "inquired",
+        "remarks": "",
+        "email": "",
+        "emailConfirmed": false,
+        "fee": 20000,
+        "payments": [
+          {
+            "amount": 5000,
+            "date": "2026-11-01"
+          }
+        ],
+        "dueDate": "2026-12-01",
+        "nextFollowUp": "",
+        "emailsPaused": false,
+        "createdAt": "2026-11-01",
+        "source": "text",
+        "statusDates": {},
+        "lang": "both",
+        "followUpsDone": 0
+      },
+      "kind": "follow-up",
+      "settings": {
+        "templates": {
+          "followUp": {
+            "en": "Hello {name}, are you still interested in {course}?",
+            "ne": "नमस्ते {name}, {course} तालिममा अझै रुचि छ?"
+          },
+          "payment": {
+            "en": "Hello {name}, NPR {amountDue} for {course} is due on {dueDate}. {paymentInstructions}",
+            "ne": ""
+          }
+        }
+      }
+    },
+    "expected": {
+      "ok": true,
+      "lang": "both",
+      "text": "Hello Kamala Testa, are you still interested in Caregiver?\n\nनमस्ते Kamala Testa, Caregiver तालिममा अझै रुचि छ?",
+      "missing": []
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Message: both languages but the Nepali payment message is empty",
+    "helper": "buildMessage",
+    "input": {
+      "record": {
+        "sn": 7,
+        "fullName": "Kamala Testa",
+        "phone": "9800000007",
+        "address": "",
+        "duration": "",
+        "trainingType": "Caregiver",
+        "status": "enrolled",
+        "remarks": "",
+        "email": "",
+        "emailConfirmed": false,
+        "fee": 20000,
+        "payments": [
+          {
+            "amount": 5000,
+            "date": "2026-11-01"
+          }
+        ],
+        "dueDate": "2026-12-01",
+        "nextFollowUp": "",
+        "emailsPaused": false,
+        "createdAt": "2026-11-01",
+        "source": "text",
+        "statusDates": {},
+        "lang": "both",
+        "followUpsDone": 0
+      },
+      "kind": "payment",
+      "settings": {
+        "templates": {
+          "followUp": {
+            "en": "Hello {name}, are you still interested in {course}?",
+            "ne": "नमस्ते {name}, {course} तालिममा अझै रुचि छ?"
+          },
+          "payment": {
+            "en": "Hello {name}, NPR {amountDue} for {course} is due on {dueDate}. {paymentInstructions}",
+            "ne": ""
+          }
+        },
+        "paymentInstructions": "Pay at the office counter."
+      }
+    },
+    "expected": {
+      "ok": false,
+      "lang": "both",
+      "text": "",
+      "missing": [
+        {
+          "where": "settings",
+          "text": "Add the payment message in Nepali in Settings."
+        }
+      ]
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Message: empty settings names the missing follow-up wording",
+    "helper": "buildMessage",
+    "input": {
+      "record": {
+        "sn": 7,
+        "fullName": "Kamala Testa",
+        "phone": "9800000007",
+        "address": "",
+        "duration": "",
+        "trainingType": "Caregiver",
+        "status": "inquired",
+        "remarks": "",
+        "email": "",
+        "emailConfirmed": false,
+        "fee": 20000,
+        "payments": [
+          {
+            "amount": 5000,
+            "date": "2026-11-01"
+          }
+        ],
+        "dueDate": "2026-12-01",
+        "nextFollowUp": "",
+        "emailsPaused": false,
+        "createdAt": "2026-11-01",
+        "source": "text",
+        "statusDates": {},
+        "lang": "en",
+        "followUpsDone": 0
+      },
+      "kind": "follow-up",
+      "settings": {}
+    },
+    "expected": {
+      "ok": false,
+      "lang": "en",
+      "text": "",
+      "missing": [
+        {
+          "where": "settings",
+          "text": "Add the follow-up message in English in Settings."
+        }
+      ]
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Message: no fee and no How to pay text are both named, in template order",
+    "helper": "buildMessage",
+    "input": {
+      "record": {
+        "sn": 7,
+        "fullName": "Kamala Testa",
+        "phone": "9800000007",
+        "address": "",
+        "duration": "",
+        "trainingType": "Caregiver",
+        "status": "enrolled",
+        "remarks": "",
+        "email": "",
+        "emailConfirmed": false,
+        "fee": null,
+        "payments": [],
+        "dueDate": "2026-12-01",
+        "nextFollowUp": "",
+        "emailsPaused": false,
+        "createdAt": "2026-11-01",
+        "source": "text",
+        "statusDates": {},
+        "lang": "en",
+        "followUpsDone": 0
+      },
+      "kind": "payment",
+      "settings": {
+        "templates": {
+          "payment": {
+            "en": "Hello {name}, NPR {amountDue} is due. {paymentInstructions}",
+            "ne": ""
+          }
+        },
+        "paymentInstructions": ""
+      }
+    },
+    "expected": {
+      "ok": false,
+      "lang": "en",
+      "text": "",
+      "missing": [
+        {
+          "where": "record",
+          "text": "Set the fee for this registration."
+        },
+        {
+          "where": "settings",
+          "text": "Add your How to pay text in Settings."
+        }
+      ]
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Message: missing course and due date on the registration",
+    "helper": "buildMessage",
+    "input": {
+      "record": {
+        "sn": 7,
+        "fullName": "Kamala Testa",
+        "phone": "9800000007",
+        "address": "",
+        "duration": "",
+        "trainingType": "",
+        "status": "enrolled",
+        "remarks": "",
+        "email": "",
+        "emailConfirmed": false,
+        "fee": 20000,
+        "payments": [
+          {
+            "amount": 5000,
+            "date": "2026-11-01"
+          }
+        ],
+        "dueDate": "",
+        "nextFollowUp": "",
+        "emailsPaused": false,
+        "createdAt": "2026-11-01",
+        "source": "text",
+        "statusDates": {},
+        "lang": "en",
+        "followUpsDone": 0
+      },
+      "kind": "payment",
+      "settings": {
+        "templates": {
+          "payment": {
+            "en": "Hi {name}, {course} fee is due on {dueDate}.",
+            "ne": ""
+          }
+        }
+      }
+    },
+    "expected": {
+      "ok": false,
+      "lang": "en",
+      "text": "",
+      "missing": [
+        {
+          "where": "record",
+          "text": "Pick a training type for this registration."
+        },
+        {
+          "where": "record",
+          "text": "Set the payment due date for this registration."
+        }
+      ]
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Message: no language on the record means both",
+    "helper": "buildMessage",
+    "input": {
+      "record": {
+        "sn": 7,
+        "fullName": "Kamala Testa",
+        "phone": "9800000007",
+        "address": "",
+        "duration": "",
+        "trainingType": "Caregiver",
+        "status": "inquired",
+        "remarks": "",
+        "email": "",
+        "emailConfirmed": false,
+        "fee": 20000,
+        "payments": [
+          {
+            "amount": 5000,
+            "date": "2026-11-01"
+          }
+        ],
+        "dueDate": "2026-12-01",
+        "nextFollowUp": "",
+        "emailsPaused": false,
+        "createdAt": "2026-11-01",
+        "source": "text",
+        "statusDates": {},
+        "followUpsDone": 0
+      },
+      "kind": "follow-up",
+      "settings": {
+        "templates": {
+          "followUp": {
+            "en": "Hello {name}",
+            "ne": "   "
+          }
+        }
+      }
+    },
+    "expected": {
+      "ok": false,
+      "lang": "both",
+      "text": "",
+      "missing": [
+        {
+          "where": "settings",
+          "text": "Add the follow-up message in Nepali in Settings."
+        }
+      ]
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Message: unknown placeholder stays visible and does not block",
+    "helper": "buildMessage",
+    "input": {
+      "record": {
+        "sn": 7,
+        "fullName": "Kamala Testa",
+        "phone": "9800000007",
+        "address": "",
+        "duration": "",
+        "trainingType": "Caregiver",
+        "status": "inquired",
+        "remarks": "",
+        "email": "",
+        "emailConfirmed": false,
+        "fee": 20000,
+        "payments": [
+          {
+            "amount": 5000,
+            "date": "2026-11-01"
+          }
+        ],
+        "dueDate": "2026-12-01",
+        "nextFollowUp": "",
+        "emailsPaused": false,
+        "createdAt": "2026-11-01",
+        "source": "text",
+        "statusDates": {},
+        "lang": "en",
+        "followUpsDone": 0
+      },
+      "kind": "follow-up",
+      "settings": {
+        "templates": {
+          "followUp": {
+            "en": "Hi {name} {nickname}",
+            "ne": ""
+          }
+        }
+      }
+    },
+    "expected": {
+      "ok": true,
+      "lang": "en",
+      "text": "Hi Kamala Testa {nickname}",
+      "missing": []
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Message: Nepali only",
+    "helper": "buildMessage",
+    "input": {
+      "record": {
+        "sn": 7,
+        "fullName": "Kamala Testa",
+        "phone": "9800000007",
+        "address": "",
+        "duration": "",
+        "trainingType": "Caregiver",
+        "status": "inquired",
+        "remarks": "",
+        "email": "",
+        "emailConfirmed": false,
+        "fee": 20000,
+        "payments": [
+          {
+            "amount": 5000,
+            "date": "2026-11-01"
+          }
+        ],
+        "dueDate": "2026-12-01",
+        "nextFollowUp": "",
+        "emailsPaused": false,
+        "createdAt": "2026-11-01",
+        "source": "text",
+        "statusDates": {},
+        "lang": "ne",
+        "followUpsDone": 0
+      },
+      "kind": "follow-up",
+      "settings": {
+        "templates": {
+          "followUp": {
+            "en": "Hello {name}, are you still interested in {course}?",
+            "ne": "नमस्ते {name}, {course} तालिममा अझै रुचि छ?"
+          },
+          "payment": {
+            "en": "Hello {name}, NPR {amountDue} for {course} is due on {dueDate}. {paymentInstructions}",
+            "ne": ""
+          }
+        }
+      }
+    },
+    "expected": {
+      "ok": true,
+      "lang": "ne",
+      "text": "नमस्ते Kamala Testa, Caregiver तालिममा अझै रुचि छ?",
+      "missing": []
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Message: completed trainee who still owes gets the payment message",
+    "helper": "buildMessage",
+    "input": {
+      "record": {
+        "sn": 7,
+        "fullName": "Kamala Testa",
+        "phone": "9800000007",
+        "address": "",
+        "duration": "",
+        "trainingType": "Caregiver",
+        "status": "completed",
+        "remarks": "",
+        "email": "",
+        "emailConfirmed": false,
+        "fee": 20000,
+        "payments": [
+          {
+            "amount": 5000,
+            "date": "2026-11-01"
+          }
+        ],
+        "dueDate": "2026-12-01",
+        "nextFollowUp": "",
+        "emailsPaused": false,
+        "createdAt": "2026-11-01",
+        "source": "text",
+        "statusDates": {},
+        "lang": "en",
+        "followUpsDone": 0
+      },
+      "kind": "payment",
+      "settings": {
+        "templates": {
+          "followUp": {
+            "en": "Hello {name}, are you still interested in {course}?",
+            "ne": "नमस्ते {name}, {course} तालिममा अझै रुचि छ?"
+          },
+          "payment": {
+            "en": "Hello {name}, NPR {amountDue} for {course} is due on {dueDate}. {paymentInstructions}",
+            "ne": ""
+          }
+        },
+        "paymentInstructions": "Pay at the office counter."
+      }
+    },
+    "expected": {
+      "ok": true,
+      "lang": "en",
+      "text": "Hello Kamala Testa, NPR 15,000 for Caregiver is due on 2026-12-01. Pay at the office counter.",
+      "missing": []
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Message values: trimmed text, Indian grouping, How to pay from Settings",
+    "helper": "messageValues",
+    "input": {
+      "record": {
+        "sn": 7,
+        "fullName": " Kamala Testa ",
+        "phone": "9800000007",
+        "address": "",
+        "duration": "",
+        "trainingType": "Caregiver",
+        "status": "enrolled",
+        "remarks": "",
+        "email": "",
+        "emailConfirmed": false,
+        "fee": 20000,
+        "payments": [
+          {
+            "amount": 5000,
+            "date": "2026-11-01"
+          }
+        ],
+        "dueDate": "2026-12-01",
+        "nextFollowUp": "",
+        "emailsPaused": false,
+        "createdAt": "2026-11-01",
+        "source": "text",
+        "statusDates": {},
+        "lang": "en",
+        "followUpsDone": 0
+      },
+      "settings": {
+        "paymentInstructions": " Pay at the office counter. "
+      }
+    },
+    "expected": {
+      "name": "Kamala Testa",
+      "course": "Caregiver",
+      "amountDue": "15,000",
+      "dueDate": "2026-12-01",
+      "paymentInstructions": "Pay at the office counter."
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Message values: lakh grouping",
+    "helper": "messageValues",
+    "input": {
+      "record": {
+        "sn": 7,
+        "fullName": "Kamala Testa",
+        "phone": "9800000007",
+        "address": "",
+        "duration": "",
+        "trainingType": "Caregiver",
+        "status": "enrolled",
+        "remarks": "",
+        "email": "",
+        "emailConfirmed": false,
+        "fee": 150000,
+        "payments": [],
+        "dueDate": "2026-12-01",
+        "nextFollowUp": "",
+        "emailsPaused": false,
+        "createdAt": "2026-11-01",
+        "source": "text",
+        "statusDates": {},
+        "lang": "en",
+        "followUpsDone": 0
+      },
+      "settings": {}
+    },
+    "expected": {
+      "amountDue": "1,50,000",
+      "paymentInstructions": ""
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Message values: no fee gives an empty amount",
+    "helper": "messageValues",
+    "input": {
+      "record": {
+        "sn": 7,
+        "fullName": "Kamala Testa",
+        "phone": "9800000007",
+        "address": "",
+        "duration": "",
+        "trainingType": "Caregiver",
+        "status": "enrolled",
+        "remarks": "",
+        "email": "",
+        "emailConfirmed": false,
+        "fee": null,
+        "payments": [],
+        "dueDate": "2026-12-01",
+        "nextFollowUp": "",
+        "emailsPaused": false,
+        "createdAt": "2026-11-01",
+        "source": "text",
+        "statusDates": {},
+        "lang": "en",
+        "followUpsDone": 0
+      },
+      "settings": {}
+    },
+    "expected": {
+      "amountDue": ""
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Message values: overpaid gives 0",
+    "helper": "messageValues",
+    "input": {
+      "record": {
+        "sn": 7,
+        "fullName": "Kamala Testa",
+        "phone": "9800000007",
+        "address": "",
+        "duration": "",
+        "trainingType": "Caregiver",
+        "status": "enrolled",
+        "remarks": "",
+        "email": "",
+        "emailConfirmed": false,
+        "fee": 10000,
+        "payments": [
+          {
+            "amount": 12000,
+            "date": "2026-11-01"
+          }
+        ],
+        "dueDate": "2026-12-01",
+        "nextFollowUp": "",
+        "emailsPaused": false,
+        "createdAt": "2026-11-01",
+        "source": "text",
+        "statusDates": {},
+        "lang": "en",
+        "followUpsDone": 0
+      },
+      "settings": {}
+    },
+    "expected": {
+      "amountDue": "0"
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Default message: enrolled and unpaid -> payment",
+    "helper": "defaultMessageKind",
+    "input": {
+      "record": {
+        "sn": 7,
+        "fullName": "Kamala Testa",
+        "phone": "9800000007",
+        "address": "",
+        "duration": "",
+        "trainingType": "Caregiver",
+        "status": "enrolled",
+        "remarks": "",
+        "email": "",
+        "emailConfirmed": false,
+        "fee": 20000,
+        "payments": [
+          {
+            "amount": 5000,
+            "date": "2026-11-01"
+          }
+        ],
+        "dueDate": "2026-12-01",
+        "nextFollowUp": "",
+        "emailsPaused": false,
+        "createdAt": "2026-11-01",
+        "source": "text",
+        "statusDates": {},
+        "lang": "en",
+        "followUpsDone": 0
+      }
+    },
+    "expected": {
+      "value": "payment"
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Default message: completed and unpaid -> payment",
+    "helper": "defaultMessageKind",
+    "input": {
+      "record": {
+        "sn": 7,
+        "fullName": "Kamala Testa",
+        "phone": "9800000007",
+        "address": "",
+        "duration": "",
+        "trainingType": "Caregiver",
+        "status": "completed",
+        "remarks": "",
+        "email": "",
+        "emailConfirmed": false,
+        "fee": 20000,
+        "payments": [
+          {
+            "amount": 5000,
+            "date": "2026-11-01"
+          }
+        ],
+        "dueDate": "2026-12-01",
+        "nextFollowUp": "",
+        "emailsPaused": false,
+        "createdAt": "2026-11-01",
+        "source": "text",
+        "statusDates": {},
+        "lang": "en",
+        "followUpsDone": 0
+      }
+    },
+    "expected": {
+      "value": "payment"
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Default message: enrolled and fully paid -> follow-up",
+    "helper": "defaultMessageKind",
+    "input": {
+      "record": {
+        "sn": 7,
+        "fullName": "Kamala Testa",
+        "phone": "9800000007",
+        "address": "",
+        "duration": "",
+        "trainingType": "Caregiver",
+        "status": "enrolled",
+        "remarks": "",
+        "email": "",
+        "emailConfirmed": false,
+        "fee": 20000,
+        "payments": [
+          {
+            "amount": 20000,
+            "date": "2026-11-20"
+          }
+        ],
+        "dueDate": "2026-12-01",
+        "nextFollowUp": "",
+        "emailsPaused": false,
+        "createdAt": "2026-11-01",
+        "source": "text",
+        "statusDates": {},
+        "lang": "en",
+        "followUpsDone": 0
+      }
+    },
+    "expected": {
+      "value": "follow-up"
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Default message: inquired -> follow-up",
+    "helper": "defaultMessageKind",
+    "input": {
+      "record": {
+        "sn": 7,
+        "fullName": "Kamala Testa",
+        "phone": "9800000007",
+        "address": "",
+        "duration": "",
+        "trainingType": "Caregiver",
+        "status": "inquired",
+        "remarks": "",
+        "email": "",
+        "emailConfirmed": false,
+        "fee": 20000,
+        "payments": [
+          {
+            "amount": 5000,
+            "date": "2026-11-01"
+          }
+        ],
+        "dueDate": "2026-12-01",
+        "nextFollowUp": "",
+        "emailsPaused": false,
+        "createdAt": "2026-11-01",
+        "source": "text",
+        "statusDates": {},
+        "lang": "en",
+        "followUpsDone": 0
+      }
+    },
+    "expected": {
+      "value": "follow-up"
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Message label: payment in both languages",
+    "helper": "messageLabel",
+    "input": {
+      "kind": "payment",
+      "lang": "both"
+    },
+    "expected": {
+      "value": "Payment message, English and Nepali"
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Message label: follow-up in Nepali",
+    "helper": "messageLabel",
+    "input": {
+      "kind": "follow-up",
+      "lang": "ne"
+    },
+    "expected": {
+      "value": "Follow-up message, Nepali"
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Gaps: what stops a reminder, without follow-up days set",
+    "helper": "reminderGaps",
+    "input": {
+      "records": [
+        {
+          "sn": 6,
+          "fullName": "Fulmaya Testa",
+          "phone": "9800000007",
+          "address": "",
+          "duration": "",
+          "trainingType": "Caregiver",
+          "status": "completed",
+          "remarks": "",
+          "email": "",
+          "emailConfirmed": false,
+          "fee": null,
+          "payments": [],
+          "dueDate": "",
+          "nextFollowUp": "",
+          "emailsPaused": false,
+          "createdAt": "2026-11-01",
+          "source": "text",
+          "statusDates": {},
+          "lang": "en",
+          "followUpsDone": 0
+        },
+        {
+          "sn": 3,
+          "fullName": "Chet Testa",
+          "phone": "9800000007",
+          "address": "",
+          "duration": "",
+          "trainingType": "Caregiver",
+          "status": "enrolled",
+          "remarks": "",
+          "email": "",
+          "emailConfirmed": false,
+          "fee": 10000,
+          "payments": [],
+          "dueDate": "",
+          "nextFollowUp": "",
+          "emailsPaused": false,
+          "createdAt": "2026-11-01",
+          "source": "text",
+          "statusDates": {},
+          "lang": "en",
+          "followUpsDone": 0
+        },
+        {
+          "sn": 1,
+          "fullName": "Asha Testa",
+          "phone": "9800000007",
+          "address": "",
+          "duration": "",
+          "trainingType": "Caregiver",
+          "status": "inquired",
+          "remarks": "",
+          "email": "",
+          "emailConfirmed": false,
+          "fee": 20000,
+          "payments": [
+            {
+              "amount": 5000,
+              "date": "2026-11-01"
+            }
+          ],
+          "dueDate": "2026-12-01",
+          "nextFollowUp": "",
+          "emailsPaused": false,
+          "createdAt": "2026-11-20",
+          "source": "text",
+          "statusDates": {},
+          "lang": "en",
+          "followUpsDone": 0
+        },
+        {
+          "sn": 5,
+          "fullName": "Ekta Testa",
+          "phone": "9800000007",
+          "address": "",
+          "duration": "",
+          "trainingType": "Caregiver",
+          "status": "enrolled",
+          "remarks": "",
+          "email": "",
+          "emailConfirmed": false,
+          "fee": 10000,
+          "payments": [
+            {
+              "amount": 10000,
+              "date": "2026-11-20"
+            }
+          ],
+          "dueDate": "",
+          "nextFollowUp": "",
+          "emailsPaused": false,
+          "createdAt": "2026-11-01",
+          "source": "text",
+          "statusDates": {},
+          "lang": "en",
+          "followUpsDone": 0
+        },
+        {
+          "sn": 2,
+          "fullName": "Bina Testa",
+          "phone": "9800000007",
+          "address": "",
+          "duration": "",
+          "trainingType": "Caregiver",
+          "status": "inquired",
+          "remarks": "",
+          "email": "",
+          "emailConfirmed": false,
+          "fee": 20000,
+          "payments": [
+            {
+              "amount": 5000,
+              "date": "2026-11-01"
+            }
+          ],
+          "dueDate": "2026-12-01",
+          "nextFollowUp": "2026-12-01",
+          "emailsPaused": false,
+          "createdAt": "2026-11-01",
+          "source": "text",
+          "statusDates": {},
+          "lang": "en",
+          "followUpsDone": 0
+        },
+        {
+          "sn": 4,
+          "fullName": "Dil Testa",
+          "phone": "9800000007",
+          "address": "",
+          "duration": "",
+          "trainingType": "Caregiver",
+          "status": "enrolled",
+          "remarks": "",
+          "email": "",
+          "emailConfirmed": false,
+          "fee": null,
+          "payments": [],
+          "dueDate": "2026-12-01",
+          "nextFollowUp": "",
+          "emailsPaused": false,
+          "createdAt": "2026-11-01",
+          "source": "text",
+          "statusDates": {},
+          "lang": "en",
+          "followUpsDone": 0
+        },
+        {
+          "sn": 8,
+          "fullName": "Hem Testa",
+          "phone": "9800000007",
+          "address": "",
+          "duration": "",
+          "trainingType": "Caregiver",
+          "status": "completed",
+          "remarks": "",
+          "email": "",
+          "emailConfirmed": false,
+          "fee": 10000,
+          "payments": [
+            {
+              "amount": 4000,
+              "date": "2026-11-02"
+            }
+          ],
+          "dueDate": "",
+          "nextFollowUp": "",
+          "emailsPaused": false,
+          "createdAt": "2026-11-01",
+          "source": "text",
+          "statusDates": {},
+          "lang": "en",
+          "followUpsDone": 0
+        }
+      ],
+      "settings": {
+        "followUpDays": null
+      },
+      "today": "2026-11-28"
+    },
+    "expected": {
+      "followUpNoDate": [
+        1
+      ],
+      "paymentNoDueDate": [
+        3,
+        8
+      ],
+      "paymentNoFee": [
+        4,
+        6
+      ]
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Gaps: follow-up days set fills the date; no created date is still a gap",
+    "helper": "reminderGaps",
+    "input": {
+      "records": [
+        {
+          "sn": 1,
+          "fullName": "Kamala Testa",
+          "phone": "9800000007",
+          "address": "",
+          "duration": "",
+          "trainingType": "Caregiver",
+          "status": "inquired",
+          "remarks": "",
+          "email": "",
+          "emailConfirmed": false,
+          "fee": 20000,
+          "payments": [
+            {
+              "amount": 5000,
+              "date": "2026-11-01"
+            }
+          ],
+          "dueDate": "2026-12-01",
+          "nextFollowUp": "",
+          "emailsPaused": false,
+          "createdAt": "2026-11-20",
+          "source": "text",
+          "statusDates": {},
+          "lang": "en",
+          "followUpsDone": 0
+        },
+        {
+          "sn": 7,
+          "fullName": "Kamala Testa",
+          "phone": "9800000007",
+          "address": "",
+          "duration": "",
+          "trainingType": "Caregiver",
+          "status": "inquired",
+          "remarks": "",
+          "email": "",
+          "emailConfirmed": false,
+          "fee": 20000,
+          "payments": [
+            {
+              "amount": 5000,
+              "date": "2026-11-01"
+            }
+          ],
+          "dueDate": "2026-12-01",
+          "nextFollowUp": "",
+          "emailsPaused": false,
+          "createdAt": "",
+          "source": "text",
+          "statusDates": {},
+          "lang": "en",
+          "followUpsDone": 0
+        }
+      ],
+      "settings": {
+        "followUpDays": 5
+      },
+      "today": "2026-11-28"
+    },
+    "expected": {
+      "followUpNoDate": [
+        7
+      ],
+      "paymentNoDueDate": [],
+      "paymentNoFee": []
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Gaps: follow-ups finished at the maximum are not a gap",
+    "helper": "reminderGaps",
+    "input": {
+      "records": [
+        {
+          "sn": 1,
+          "fullName": "Kamala Testa",
+          "phone": "9800000007",
+          "address": "",
+          "duration": "",
+          "trainingType": "Caregiver",
+          "status": "inquired",
+          "remarks": "",
+          "email": "",
+          "emailConfirmed": false,
+          "fee": 20000,
+          "payments": [
+            {
+              "amount": 5000,
+              "date": "2026-11-01"
+            }
+          ],
+          "dueDate": "2026-12-01",
+          "nextFollowUp": "",
+          "emailsPaused": false,
+          "createdAt": "2026-11-01",
+          "source": "text",
+          "statusDates": {},
+          "lang": "en",
+          "followUpsDone": 2
+        },
+        {
+          "sn": 2,
+          "fullName": "Kamala Testa",
+          "phone": "9800000007",
+          "address": "",
+          "duration": "",
+          "trainingType": "Caregiver",
+          "status": "inquired",
+          "remarks": "",
+          "email": "",
+          "emailConfirmed": false,
+          "fee": 20000,
+          "payments": [
+            {
+              "amount": 5000,
+              "date": "2026-11-01"
+            }
+          ],
+          "dueDate": "2026-12-01",
+          "nextFollowUp": "",
+          "emailsPaused": false,
+          "createdAt": "2026-11-01",
+          "source": "text",
+          "statusDates": {},
+          "lang": "en",
+          "followUpsDone": 1
+        }
+      ],
+      "settings": {
+        "followUpDays": null,
+        "maxFollowUps": 2
+      },
+      "today": "2026-11-28"
+    },
+    "expected": {
+      "followUpNoDate": [
+        2
+      ],
+      "paymentNoDueDate": [],
+      "paymentNoFee": []
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Followed up: next date set",
+    "helper": "followUpResult",
+    "input": {
+      "prev": {
+        "sn": 7,
+        "fullName": "Kamala Testa",
+        "phone": "9800000007",
+        "address": "",
+        "duration": "",
+        "trainingType": "Caregiver",
+        "status": "inquired",
+        "remarks": "",
+        "email": "",
+        "emailConfirmed": false,
+        "fee": 20000,
+        "payments": [
+          {
+            "amount": 5000,
+            "date": "2026-11-01"
+          }
+        ],
+        "dueDate": "2026-12-01",
+        "nextFollowUp": "",
+        "emailsPaused": false,
+        "createdAt": "2026-11-01",
+        "source": "text",
+        "statusDates": {},
+        "lang": "en",
+        "followUpsDone": 0
+      },
+      "next": {
+        "sn": 7,
+        "fullName": "Kamala Testa",
+        "phone": "9800000007",
+        "address": "",
+        "duration": "",
+        "trainingType": "Caregiver",
+        "status": "inquired",
+        "remarks": "",
+        "email": "",
+        "emailConfirmed": false,
+        "fee": 20000,
+        "payments": [
+          {
+            "amount": 5000,
+            "date": "2026-11-01"
+          }
+        ],
+        "dueDate": "2026-12-01",
+        "nextFollowUp": "2026-12-01",
+        "emailsPaused": false,
+        "createdAt": "2026-11-01",
+        "source": "text",
+        "statusDates": {},
+        "lang": "en",
+        "followUpsDone": 1
+      }
+    },
+    "expected": {
+      "value": "Follow-up 1 done. Next follow-up on 2026-12-01."
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Followed up: no next date",
+    "helper": "followUpResult",
+    "input": {
+      "prev": {
+        "sn": 7,
+        "fullName": "Kamala Testa",
+        "phone": "9800000007",
+        "address": "",
+        "duration": "",
+        "trainingType": "Caregiver",
+        "status": "inquired",
+        "remarks": "",
+        "email": "",
+        "emailConfirmed": false,
+        "fee": 20000,
+        "payments": [
+          {
+            "amount": 5000,
+            "date": "2026-11-01"
+          }
+        ],
+        "dueDate": "2026-12-01",
+        "nextFollowUp": "",
+        "emailsPaused": false,
+        "createdAt": "2026-11-01",
+        "source": "text",
+        "statusDates": {},
+        "lang": "en",
+        "followUpsDone": 1
+      },
+      "next": {
+        "sn": 7,
+        "fullName": "Kamala Testa",
+        "phone": "9800000007",
+        "address": "",
+        "duration": "",
+        "trainingType": "Caregiver",
+        "status": "inquired",
+        "remarks": "",
+        "email": "",
+        "emailConfirmed": false,
+        "fee": 20000,
+        "payments": [
+          {
+            "amount": 5000,
+            "date": "2026-11-01"
+          }
+        ],
+        "dueDate": "2026-12-01",
+        "nextFollowUp": "",
+        "emailsPaused": false,
+        "createdAt": "2026-11-01",
+        "source": "text",
+        "statusDates": {},
+        "lang": "en",
+        "followUpsDone": 2
+      }
+    },
+    "expected": {
+      "value": "Follow-up 2 done. No next follow-up date."
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Emails today: Nepal local day (UTC+5:45), sent only, newest first",
+    "helper": "emailsSentToday",
+    "input": {
+      "entries": [
+        {
+          "id": 1,
+          "at": "2026-11-27T18:20:00.000Z",
+          "type": "emails",
+          "action": "email.sent",
+          "sn": 7,
+          "name": "Kamala Testa",
+          "result": "Payment reminder",
+          "auto": true
+        },
+        {
+          "id": 2,
+          "at": "2026-11-28T03:15:00.000Z",
+          "type": "emails",
+          "action": "email.sent",
+          "sn": 9,
+          "name": "Bina Testa",
+          "auto": true
+        },
+        {
+          "id": 3,
+          "at": "2026-11-28T03:16:00.000Z",
+          "type": "emails",
+          "action": "email.failed",
+          "sn": 5,
+          "name": "Ekta Testa",
+          "auto": true
+        },
+        {
+          "id": 4,
+          "at": "2026-11-28T18:20:00.000Z",
+          "type": "emails",
+          "action": "email.sent",
+          "sn": 4,
+          "name": "Dil Testa",
+          "auto": true
+        },
+        {
+          "id": 5,
+          "at": "2026-11-28T04:00:00.000Z",
+          "type": "calendar",
+          "action": "calendar.google",
+          "sn": 7,
+          "name": "Kamala Testa",
+          "auto": false
+        }
+      ],
+      "today": "2026-11-28",
+      "offsetMinutes": 345
+    },
+    "expected": {
+      "value": [
+        {
+          "id": 2,
+          "at": "2026-11-28T03:15:00.000Z",
+          "type": "emails",
+          "action": "email.sent",
+          "sn": 9,
+          "name": "Bina Testa",
+          "auto": true
+        },
+        {
+          "id": 1,
+          "at": "2026-11-27T18:20:00.000Z",
+          "type": "emails",
+          "action": "email.sent",
+          "sn": 7,
+          "name": "Kamala Testa",
+          "result": "Payment reminder",
+          "auto": true
+        }
+      ]
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Emails today: an entry with a broken time is skipped",
+    "helper": "emailsSentToday",
+    "input": {
+      "entries": [
+        {
+          "id": 1,
+          "at": "not a time",
+          "type": "emails",
+          "action": "email.sent",
+          "auto": true
+        }
+      ],
+      "today": "2026-11-28",
+      "offsetMinutes": 345
+    },
+    "expected": {
+      "value": []
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": ".ics stamp from an ISO time",
+    "helper": "icsStamp",
+    "input": {
+      "iso": "2026-11-28T09:05:03.120Z"
+    },
+    "expected": {
+      "value": "20261128T090503Z"
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": ".ics UID from SN, kind and date",
+    "helper": "reminderUid",
+    "input": {
+      "sn": 7,
+      "reminder": {
+        "kind": "payment",
+        "date": "2026-12-01"
+      }
+    },
+    "expected": {
+      "value": "sn-7-payment-2026-12-01@registration-helper"
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Daily plan: unpaid fee due today, confirmed email: send",
+    "helper": "dailyPlan",
+    "input": {
+      "entries": [
+        {
+          "sn": 7,
+          "name": "Test Trainee",
+          "email": "trainee7@mail.test",
+          "emailConfirmed": true,
+          "course": "Test Course",
+          "fee": 15000,
+          "paid": 5000,
+          "dueDate": "2026-11-28",
+          "lang": "en",
+          "emailsPaused": false,
+          "status": "enrolled"
+        }
+      ],
+      "today": "2026-11-28",
+      "settings": {
+        "emailSubject": {
+          "en": "Fee reminder: {course}",
+          "ne": "शुल्क सम्झना: {course}"
+        },
+        "emailBody": {
+          "en": "Dear {name}, NPR {amountDue} is due on {dueDate}. {paymentInstructions}",
+          "ne": "{name}, रु {amountDue} {dueDate} मा तिर्नुहोस्। {paymentInstructions}"
+        },
+        "paymentInstructions": "Test instructions line",
+        "emailRepeatDays": 7,
+        "emailMaxRepeats": 2,
+        "emailsPaused": false,
+        "ownerCopy": ""
+      },
+      "log": [],
+      "dryRun": false
+    },
+    "expected": {
+      "value": [
+        {
+          "sn": 7,
+          "action": "send",
+          "reason": "due-today",
+          "kind": "due-today",
+          "amountDue": 10000
+        }
+      ]
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Daily plan: no email on the due day: reported as skipped",
+    "helper": "dailyPlan",
+    "input": {
+      "entries": [
+        {
+          "sn": 7,
+          "name": "Test Trainee",
+          "email": "",
+          "emailConfirmed": true,
+          "course": "Test Course",
+          "fee": 15000,
+          "paid": 5000,
+          "dueDate": "2026-11-28",
+          "lang": "en",
+          "emailsPaused": false,
+          "status": "enrolled"
+        }
+      ],
+      "today": "2026-11-28",
+      "settings": {
+        "emailSubject": {
+          "en": "Fee reminder: {course}",
+          "ne": "शुल्क सम्झना: {course}"
+        },
+        "emailBody": {
+          "en": "Dear {name}, NPR {amountDue} is due on {dueDate}. {paymentInstructions}",
+          "ne": "{name}, रु {amountDue} {dueDate} मा तिर्नुहोस्। {paymentInstructions}"
+        },
+        "paymentInstructions": "Test instructions line",
+        "emailRepeatDays": 7,
+        "emailMaxRepeats": 2,
+        "emailsPaused": false,
+        "ownerCopy": ""
+      },
+      "log": [],
+      "dryRun": false
+    },
+    "expected": {
+      "value": [
+        {
+          "sn": 7,
+          "action": "skip",
+          "reason": "no-email"
+        }
+      ]
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Daily plan: no email and not due yet: nothing to report",
+    "helper": "dailyPlan",
+    "input": {
+      "entries": [
+        {
+          "sn": 7,
+          "name": "Test Trainee",
+          "email": "",
+          "emailConfirmed": true,
+          "course": "Test Course",
+          "fee": 15000,
+          "paid": 5000,
+          "dueDate": "2026-12-05",
+          "lang": "en",
+          "emailsPaused": false,
+          "status": "enrolled"
+        }
+      ],
+      "today": "2026-11-28",
+      "settings": {
+        "emailSubject": {
+          "en": "Fee reminder: {course}",
+          "ne": "शुल्क सम्झना: {course}"
+        },
+        "emailBody": {
+          "en": "Dear {name}, NPR {amountDue} is due on {dueDate}. {paymentInstructions}",
+          "ne": "{name}, रु {amountDue} {dueDate} मा तिर्नुहोस्। {paymentInstructions}"
+        },
+        "paymentInstructions": "Test instructions line",
+        "emailRepeatDays": 7,
+        "emailMaxRepeats": 2,
+        "emailsPaused": false,
+        "ownerCopy": ""
+      },
+      "log": [],
+      "dryRun": false
+    },
+    "expected": {
+      "value": []
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Daily plan: emails paused for this person on the due day: skipped",
+    "helper": "dailyPlan",
+    "input": {
+      "entries": [
+        {
+          "sn": 7,
+          "name": "Test Trainee",
+          "email": "trainee7@mail.test",
+          "emailConfirmed": true,
+          "course": "Test Course",
+          "fee": 15000,
+          "paid": 5000,
+          "dueDate": "2026-11-28",
+          "lang": "en",
+          "emailsPaused": true,
+          "status": "enrolled"
+        }
+      ],
+      "today": "2026-11-28",
+      "settings": {
+        "emailSubject": {
+          "en": "Fee reminder: {course}",
+          "ne": "शुल्क सम्झना: {course}"
+        },
+        "emailBody": {
+          "en": "Dear {name}, NPR {amountDue} is due on {dueDate}. {paymentInstructions}",
+          "ne": "{name}, रु {amountDue} {dueDate} मा तिर्नुहोस्। {paymentInstructions}"
+        },
+        "paymentInstructions": "Test instructions line",
+        "emailRepeatDays": 7,
+        "emailMaxRepeats": 2,
+        "emailsPaused": false,
+        "ownerCopy": ""
+      },
+      "log": [],
+      "dryRun": false
+    },
+    "expected": {
+      "value": [
+        {
+          "sn": 7,
+          "action": "skip",
+          "reason": "paused"
+        }
+      ]
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Daily plan: all emails paused on the due day: skipped",
+    "helper": "dailyPlan",
+    "input": {
+      "entries": [
+        {
+          "sn": 7,
+          "name": "Test Trainee",
+          "email": "trainee7@mail.test",
+          "emailConfirmed": true,
+          "course": "Test Course",
+          "fee": 15000,
+          "paid": 5000,
+          "dueDate": "2026-11-28",
+          "lang": "en",
+          "emailsPaused": false,
+          "status": "enrolled"
+        }
+      ],
+      "today": "2026-11-28",
+      "settings": {
+        "emailSubject": {
+          "en": "Fee reminder: {course}",
+          "ne": "शुल्क सम्झना: {course}"
+        },
+        "emailBody": {
+          "en": "Dear {name}, NPR {amountDue} is due on {dueDate}. {paymentInstructions}",
+          "ne": "{name}, रु {amountDue} {dueDate} मा तिर्नुहोस्। {paymentInstructions}"
+        },
+        "paymentInstructions": "Test instructions line",
+        "emailRepeatDays": 7,
+        "emailMaxRepeats": 2,
+        "emailsPaused": true,
+        "ownerCopy": ""
+      },
+      "log": [],
+      "dryRun": false
+    },
+    "expected": {
+      "value": [
+        {
+          "sn": 7,
+          "action": "skip",
+          "reason": "all-paused"
+        }
+      ]
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Daily plan: email not confirmed on the due day: skipped",
+    "helper": "dailyPlan",
+    "input": {
+      "entries": [
+        {
+          "sn": 7,
+          "name": "Test Trainee",
+          "email": "trainee7@mail.test",
+          "emailConfirmed": false,
+          "course": "Test Course",
+          "fee": 15000,
+          "paid": 5000,
+          "dueDate": "2026-11-28",
+          "lang": "en",
+          "emailsPaused": false,
+          "status": "enrolled"
+        }
+      ],
+      "today": "2026-11-28",
+      "settings": {
+        "emailSubject": {
+          "en": "Fee reminder: {course}",
+          "ne": "शुल्क सम्झना: {course}"
+        },
+        "emailBody": {
+          "en": "Dear {name}, NPR {amountDue} is due on {dueDate}. {paymentInstructions}",
+          "ne": "{name}, रु {amountDue} {dueDate} मा तिर्नुहोस्। {paymentInstructions}"
+        },
+        "paymentInstructions": "Test instructions line",
+        "emailRepeatDays": 7,
+        "emailMaxRepeats": 2,
+        "emailsPaused": false,
+        "ownerCopy": ""
+      },
+      "log": [],
+      "dryRun": false
+    },
+    "expected": {
+      "value": [
+        {
+          "sn": 7,
+          "action": "skip",
+          "reason": "email-not-confirmed"
+        }
+      ]
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Daily plan: already sent today: nothing",
+    "helper": "dailyPlan",
+    "input": {
+      "entries": [
+        {
+          "sn": 7,
+          "name": "Test Trainee",
+          "email": "trainee7@mail.test",
+          "emailConfirmed": true,
+          "course": "Test Course",
+          "fee": 15000,
+          "paid": 5000,
+          "dueDate": "2026-11-28",
+          "lang": "en",
+          "emailsPaused": false,
+          "status": "enrolled"
+        }
+      ],
+      "today": "2026-11-28",
+      "settings": {
+        "emailSubject": {
+          "en": "Fee reminder: {course}",
+          "ne": "शुल्क सम्झना: {course}"
+        },
+        "emailBody": {
+          "en": "Dear {name}, NPR {amountDue} is due on {dueDate}. {paymentInstructions}",
+          "ne": "{name}, रु {amountDue} {dueDate} मा तिर्नुहोस्। {paymentInstructions}"
+        },
+        "paymentInstructions": "Test instructions line",
+        "emailRepeatDays": 7,
+        "emailMaxRepeats": 2,
+        "emailsPaused": false,
+        "ownerCopy": ""
+      },
+      "log": [
+        {
+          "id": 1,
+          "time": "2026-11-28T03:20:00.000Z",
+          "date": "2026-11-28",
+          "sn": "7",
+          "name": "Test Trainee",
+          "email": "trainee7@mail.test",
+          "result": "sent",
+          "reason": "due-today"
+        }
+      ],
+      "dryRun": false
+    },
+    "expected": {
+      "value": []
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Daily plan: a failed send today may be tried again",
+    "helper": "dailyPlan",
+    "input": {
+      "entries": [
+        {
+          "sn": 7,
+          "name": "Test Trainee",
+          "email": "trainee7@mail.test",
+          "emailConfirmed": true,
+          "course": "Test Course",
+          "fee": 15000,
+          "paid": 5000,
+          "dueDate": "2026-11-28",
+          "lang": "en",
+          "emailsPaused": false,
+          "status": "enrolled"
+        }
+      ],
+      "today": "2026-11-28",
+      "settings": {
+        "emailSubject": {
+          "en": "Fee reminder: {course}",
+          "ne": "शुल्क सम्झना: {course}"
+        },
+        "emailBody": {
+          "en": "Dear {name}, NPR {amountDue} is due on {dueDate}. {paymentInstructions}",
+          "ne": "{name}, रु {amountDue} {dueDate} मा तिर्नुहोस्। {paymentInstructions}"
+        },
+        "paymentInstructions": "Test instructions line",
+        "emailRepeatDays": 7,
+        "emailMaxRepeats": 2,
+        "emailsPaused": false,
+        "ownerCopy": ""
+      },
+      "log": [
+        {
+          "id": 1,
+          "time": "2026-11-28T03:20:00.000Z",
+          "date": "2026-11-28",
+          "sn": "7",
+          "name": "Test Trainee",
+          "email": "trainee7@mail.test",
+          "result": "failed",
+          "reason": "error: Service unavailable"
+        }
+      ],
+      "dryRun": false
+    },
+    "expected": {
+      "value": [
+        {
+          "sn": 7,
+          "action": "send",
+          "reason": "due-today",
+          "kind": "due-today",
+          "amountDue": 10000
+        }
+      ]
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Daily plan: a test-mode entry does not stop the real email",
+    "helper": "dailyPlan",
+    "input": {
+      "entries": [
+        {
+          "sn": 7,
+          "name": "Test Trainee",
+          "email": "trainee7@mail.test",
+          "emailConfirmed": true,
+          "course": "Test Course",
+          "fee": 15000,
+          "paid": 5000,
+          "dueDate": "2026-11-28",
+          "lang": "en",
+          "emailsPaused": false,
+          "status": "enrolled"
+        }
+      ],
+      "today": "2026-11-28",
+      "settings": {
+        "emailSubject": {
+          "en": "Fee reminder: {course}",
+          "ne": "शुल्क सम्झना: {course}"
+        },
+        "emailBody": {
+          "en": "Dear {name}, NPR {amountDue} is due on {dueDate}. {paymentInstructions}",
+          "ne": "{name}, रु {amountDue} {dueDate} मा तिर्नुहोस्। {paymentInstructions}"
+        },
+        "paymentInstructions": "Test instructions line",
+        "emailRepeatDays": 7,
+        "emailMaxRepeats": 2,
+        "emailsPaused": false,
+        "ownerCopy": ""
+      },
+      "log": [
+        {
+          "id": 1,
+          "time": "2026-11-28T03:20:00.000Z",
+          "date": "2026-11-28",
+          "sn": "7",
+          "name": "Test Trainee",
+          "email": "trainee7@mail.test",
+          "result": "skipped",
+          "reason": "dry-run"
+        }
+      ],
+      "dryRun": false
+    },
+    "expected": {
+      "value": [
+        {
+          "sn": 7,
+          "action": "send",
+          "reason": "due-today",
+          "kind": "due-today",
+          "amountDue": 10000
+        }
+      ]
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Daily plan: test mode does not repeat its own test entry",
+    "helper": "dailyPlan",
+    "input": {
+      "entries": [
+        {
+          "sn": 7,
+          "name": "Test Trainee",
+          "email": "trainee7@mail.test",
+          "emailConfirmed": true,
+          "course": "Test Course",
+          "fee": 15000,
+          "paid": 5000,
+          "dueDate": "2026-11-28",
+          "lang": "en",
+          "emailsPaused": false,
+          "status": "enrolled"
+        }
+      ],
+      "today": "2026-11-28",
+      "settings": {
+        "emailSubject": {
+          "en": "Fee reminder: {course}",
+          "ne": "शुल्क सम्झना: {course}"
+        },
+        "emailBody": {
+          "en": "Dear {name}, NPR {amountDue} is due on {dueDate}. {paymentInstructions}",
+          "ne": "{name}, रु {amountDue} {dueDate} मा तिर्नुहोस्। {paymentInstructions}"
+        },
+        "paymentInstructions": "Test instructions line",
+        "emailRepeatDays": 7,
+        "emailMaxRepeats": 2,
+        "emailsPaused": false,
+        "ownerCopy": ""
+      },
+      "log": [
+        {
+          "id": 1,
+          "time": "2026-11-28T03:20:00.000Z",
+          "date": "2026-11-28",
+          "sn": "7",
+          "name": "Test Trainee",
+          "email": "trainee7@mail.test",
+          "result": "skipped",
+          "reason": "dry-run"
+        }
+      ],
+      "dryRun": true
+    },
+    "expected": {
+      "value": []
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Daily plan: a skip already logged today is not logged again",
+    "helper": "dailyPlan",
+    "input": {
+      "entries": [
+        {
+          "sn": 7,
+          "name": "Test Trainee",
+          "email": "",
+          "emailConfirmed": true,
+          "course": "Test Course",
+          "fee": 15000,
+          "paid": 5000,
+          "dueDate": "2026-11-28",
+          "lang": "en",
+          "emailsPaused": false,
+          "status": "enrolled"
+        }
+      ],
+      "today": "2026-11-28",
+      "settings": {
+        "emailSubject": {
+          "en": "Fee reminder: {course}",
+          "ne": "शुल्क सम्झना: {course}"
+        },
+        "emailBody": {
+          "en": "Dear {name}, NPR {amountDue} is due on {dueDate}. {paymentInstructions}",
+          "ne": "{name}, रु {amountDue} {dueDate} मा तिर्नुहोस्। {paymentInstructions}"
+        },
+        "paymentInstructions": "Test instructions line",
+        "emailRepeatDays": 7,
+        "emailMaxRepeats": 2,
+        "emailsPaused": false,
+        "ownerCopy": ""
+      },
+      "log": [
+        {
+          "id": 1,
+          "time": "2026-11-28T03:20:00.000Z",
+          "date": "2026-11-28",
+          "sn": "7",
+          "name": "Test Trainee",
+          "email": "",
+          "result": "skipped",
+          "reason": "no-email"
+        }
+      ],
+      "dryRun": false
+    },
+    "expected": {
+      "value": []
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Daily plan: fully paid: nothing",
+    "helper": "dailyPlan",
+    "input": {
+      "entries": [
+        {
+          "sn": 7,
+          "name": "Test Trainee",
+          "email": "trainee7@mail.test",
+          "emailConfirmed": true,
+          "course": "Test Course",
+          "fee": 15000,
+          "paid": 15000,
+          "dueDate": "2026-11-28",
+          "lang": "en",
+          "emailsPaused": false,
+          "status": "enrolled"
+        }
+      ],
+      "today": "2026-11-28",
+      "settings": {
+        "emailSubject": {
+          "en": "Fee reminder: {course}",
+          "ne": "शुल्क सम्झना: {course}"
+        },
+        "emailBody": {
+          "en": "Dear {name}, NPR {amountDue} is due on {dueDate}. {paymentInstructions}",
+          "ne": "{name}, रु {amountDue} {dueDate} मा तिर्नुहोस्। {paymentInstructions}"
+        },
+        "paymentInstructions": "Test instructions line",
+        "emailRepeatDays": 7,
+        "emailMaxRepeats": 2,
+        "emailsPaused": false,
+        "ownerCopy": ""
+      },
+      "log": [],
+      "dryRun": false
+    },
+    "expected": {
+      "value": []
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Daily plan: two people, kept in list order",
+    "helper": "dailyPlan",
+    "input": {
+      "entries": [
+        {
+          "sn": 9,
+          "name": "Test Trainee",
+          "email": "",
+          "emailConfirmed": true,
+          "course": "Test Course",
+          "fee": 15000,
+          "paid": 5000,
+          "dueDate": "2026-11-28",
+          "lang": "en",
+          "emailsPaused": false,
+          "status": "enrolled"
+        },
+        {
+          "sn": 7,
+          "name": "Test Trainee",
+          "email": "trainee7@mail.test",
+          "emailConfirmed": true,
+          "course": "Test Course",
+          "fee": 15000,
+          "paid": 5000,
+          "dueDate": "2026-11-28",
+          "lang": "en",
+          "emailsPaused": false,
+          "status": "enrolled"
+        }
+      ],
+      "today": "2026-11-28",
+      "settings": {
+        "emailSubject": {
+          "en": "Fee reminder: {course}",
+          "ne": "शुल्क सम्झना: {course}"
+        },
+        "emailBody": {
+          "en": "Dear {name}, NPR {amountDue} is due on {dueDate}. {paymentInstructions}",
+          "ne": "{name}, रु {amountDue} {dueDate} मा तिर्नुहोस्। {paymentInstructions}"
+        },
+        "paymentInstructions": "Test instructions line",
+        "emailRepeatDays": 7,
+        "emailMaxRepeats": 2,
+        "emailsPaused": false,
+        "ownerCopy": ""
+      },
+      "log": [],
+      "dryRun": false
+    },
+    "expected": {
+      "value": [
+        {
+          "sn": 9,
+          "action": "skip",
+          "reason": "no-email"
+        },
+        {
+          "sn": 7,
+          "action": "send",
+          "reason": "due-today",
+          "kind": "due-today",
+          "amountDue": 10000
+        }
+      ]
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Payment email: English, amount with Indian grouping",
+    "helper": "paymentEmail",
+    "input": {
+      "entry": {
+        "sn": 7,
+        "name": "Test Trainee",
+        "email": "trainee7@mail.test",
+        "emailConfirmed": true,
+        "course": "Test Course",
+        "fee": 200000,
+        "paid": 50000,
+        "dueDate": "2026-11-28",
+        "lang": "en",
+        "emailsPaused": false,
+        "status": "enrolled"
+      },
+      "decision": {
+        "send": true,
+        "kind": "due-today",
+        "amountDue": 150000
+      },
+      "settings": {
+        "emailSubject": {
+          "en": "Fee reminder: {course}",
+          "ne": "शुल्क सम्झना: {course}"
+        },
+        "emailBody": {
+          "en": "Dear {name}, NPR {amountDue} is due on {dueDate}. {paymentInstructions}",
+          "ne": "{name}, रु {amountDue} {dueDate} मा तिर्नुहोस्। {paymentInstructions}"
+        },
+        "paymentInstructions": "Test instructions line",
+        "emailRepeatDays": 7,
+        "emailMaxRepeats": 2,
+        "emailsPaused": false,
+        "ownerCopy": ""
+      }
+    },
+    "expected": {
+      "ok": true,
+      "subject": "Fee reminder: Test Course",
+      "body": "Dear Test Trainee, NPR 1,50,000 is due on 2026-11-28. Test instructions line"
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Payment email: both languages joined",
+    "helper": "paymentEmail",
+    "input": {
+      "entry": {
+        "sn": 7,
+        "name": "Test Trainee",
+        "email": "trainee7@mail.test",
+        "emailConfirmed": true,
+        "course": "Test Course",
+        "fee": 15000,
+        "paid": 5000,
+        "dueDate": "2026-11-28",
+        "lang": "both",
+        "emailsPaused": false,
+        "status": "enrolled"
+      },
+      "decision": {
+        "send": true,
+        "kind": "due-today",
+        "amountDue": 10000
+      },
+      "settings": {
+        "emailSubject": {
+          "en": "Fee reminder: {course}",
+          "ne": "शुल्क सम्झना: {course}"
+        },
+        "emailBody": {
+          "en": "Dear {name}, NPR {amountDue} is due on {dueDate}. {paymentInstructions}",
+          "ne": "{name}, रु {amountDue} {dueDate} मा तिर्नुहोस्। {paymentInstructions}"
+        },
+        "paymentInstructions": "Test instructions line",
+        "emailRepeatDays": 7,
+        "emailMaxRepeats": 2,
+        "emailsPaused": false,
+        "ownerCopy": ""
+      }
+    },
+    "expected": {
+      "ok": true,
+      "subject": "Fee reminder: Test Course / शुल्क सम्झना: Test Course",
+      "body": "Dear Test Trainee, NPR 10,000 is due on 2026-11-28. Test instructions line\n\nTest Trainee, रु 10,000 2026-11-28 मा तिर्नुहोस्। Test instructions line"
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Payment email: Nepali wording missing: not sent",
+    "helper": "paymentEmail",
+    "input": {
+      "entry": {
+        "sn": 7,
+        "name": "Test Trainee",
+        "email": "trainee7@mail.test",
+        "emailConfirmed": true,
+        "course": "Test Course",
+        "fee": 15000,
+        "paid": 5000,
+        "dueDate": "2026-11-28",
+        "lang": "both",
+        "emailsPaused": false,
+        "status": "enrolled"
+      },
+      "decision": {
+        "send": true,
+        "kind": "due-today",
+        "amountDue": 10000
+      },
+      "settings": {
+        "emailSubject": {
+          "en": "Fee reminder: {course}",
+          "ne": ""
+        },
+        "emailBody": {
+          "en": "Dear {name}, NPR {amountDue} is due on {dueDate}. {paymentInstructions}",
+          "ne": "  "
+        },
+        "paymentInstructions": "Test instructions line",
+        "emailRepeatDays": 7,
+        "emailMaxRepeats": 2,
+        "emailsPaused": false,
+        "ownerCopy": ""
+      }
+    },
+    "expected": {
+      "ok": false,
+      "missing": [
+        "emailSubject.ne",
+        "emailBody.ne"
+      ]
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Payment email: How to pay empty but used: not sent",
+    "helper": "paymentEmail",
+    "input": {
+      "entry": {
+        "sn": 7,
+        "name": "Test Trainee",
+        "email": "trainee7@mail.test",
+        "emailConfirmed": true,
+        "course": "Test Course",
+        "fee": 15000,
+        "paid": 5000,
+        "dueDate": "2026-11-28",
+        "lang": "en",
+        "emailsPaused": false,
+        "status": "enrolled"
+      },
+      "decision": {
+        "send": true,
+        "kind": "due-today",
+        "amountDue": 10000
+      },
+      "settings": {
+        "emailSubject": {
+          "en": "Fee reminder: {course}",
+          "ne": "शुल्क सम्झना: {course}"
+        },
+        "emailBody": {
+          "en": "Dear {name}, NPR {amountDue} is due on {dueDate}. {paymentInstructions}",
+          "ne": "{name}, रु {amountDue} {dueDate} मा तिर्नुहोस्। {paymentInstructions}"
+        },
+        "paymentInstructions": "",
+        "emailRepeatDays": 7,
+        "emailMaxRepeats": 2,
+        "emailsPaused": false,
+        "ownerCopy": ""
+      }
+    },
+    "expected": {
+      "ok": false,
+      "missing": [
+        "{paymentInstructions} in emailBody.en"
+      ]
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Payment email: unknown placeholder: not sent",
+    "helper": "paymentEmail",
+    "input": {
+      "entry": {
+        "sn": 7,
+        "name": "Test Trainee",
+        "email": "trainee7@mail.test",
+        "emailConfirmed": true,
+        "course": "Test Course",
+        "fee": 15000,
+        "paid": 5000,
+        "dueDate": "2026-11-28",
+        "lang": "en",
+        "emailsPaused": false,
+        "status": "enrolled"
+      },
+      "decision": {
+        "send": true,
+        "kind": "due-today",
+        "amountDue": 10000
+      },
+      "settings": {
+        "emailSubject": {
+          "en": "Fee reminder: {course}",
+          "ne": "शुल्क सम्झना: {course}"
+        },
+        "emailBody": {
+          "en": "Hello {name}, call {phone}",
+          "ne": ""
+        },
+        "paymentInstructions": "Test instructions line",
+        "emailRepeatDays": 7,
+        "emailMaxRepeats": 2,
+        "emailsPaused": false,
+        "ownerCopy": ""
+      }
+    },
+    "expected": {
+      "ok": false,
+      "missing": [
+        "{phone} in emailBody.en"
+      ]
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Payment email: paisa amount keeps its decimals",
+    "helper": "paymentEmail",
+    "input": {
+      "entry": {
+        "sn": 7,
+        "name": "Test Trainee",
+        "email": "trainee7@mail.test",
+        "emailConfirmed": true,
+        "course": "Test Course",
+        "fee": 15000,
+        "paid": 5000,
+        "dueDate": "2026-11-28",
+        "lang": "en",
+        "emailsPaused": false,
+        "status": "enrolled"
+      },
+      "decision": {
+        "send": true,
+        "kind": "repeat",
+        "amountDue": 1500.5,
+        "repeat": 1
+      },
+      "settings": {
+        "emailSubject": {
+          "en": "Reminder",
+          "ne": ""
+        },
+        "emailBody": {
+          "en": "NPR {amountDue}",
+          "ne": ""
+        },
+        "paymentInstructions": "Test instructions line",
+        "emailRepeatDays": 7,
+        "emailMaxRepeats": 2,
+        "emailsPaused": false,
+        "ownerCopy": ""
+      }
+    },
+    "expected": {
+      "ok": true,
+      "subject": "Reminder",
+      "body": "NPR 1,500.5"
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Payment email: line break in subject becomes a space",
+    "helper": "paymentEmail",
+    "input": {
+      "entry": {
+        "sn": 7,
+        "name": "Test Trainee",
+        "email": "trainee7@mail.test",
+        "emailConfirmed": true,
+        "course": "Test Course",
+        "fee": 15000,
+        "paid": 5000,
+        "dueDate": "2026-11-28",
+        "lang": "en",
+        "emailsPaused": false,
+        "status": "enrolled"
+      },
+      "decision": {
+        "send": true,
+        "kind": "due-today",
+        "amountDue": 10000
+      },
+      "settings": {
+        "emailSubject": {
+          "en": "Fee\nreminder",
+          "ne": ""
+        },
+        "emailBody": {
+          "en": "Dear {name}, NPR {amountDue} is due on {dueDate}. {paymentInstructions}",
+          "ne": "{name}, रु {amountDue} {dueDate} मा तिर्नुहोस्। {paymentInstructions}"
+        },
+        "paymentInstructions": "Test instructions line",
+        "emailRepeatDays": 7,
+        "emailMaxRepeats": 2,
+        "emailsPaused": false,
+        "ownerCopy": ""
+      }
+    },
+    "expected": {
+      "ok": true,
+      "subject": "Fee reminder",
+      "body": "Dear Test Trainee, NPR 10,000 is due on 2026-11-28. Test instructions line"
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Sync payload: who leaves the phone",
+    "helper": "buildSyncPayload",
+    "input": {
+      "records": [
+        {
+          "sn": 1,
+          "fullName": "Inquired Person",
+          "status": "inquired",
+          "fee": 5000,
+          "payments": [],
+          "email": "a@mail.test",
+          "emailConfirmed": true,
+          "dueDate": "2026-12-01",
+          "lang": "en",
+          "trainingType": "Test Course",
+          "phone": "9800000001",
+          "address": "Test Town",
+          "remarks": "private"
+        },
+        {
+          "sn": 3,
+          "fullName": " Completed Person ",
+          "status": "completed",
+          "fee": 8000,
+          "payments": [
+            {
+              "amount": 3000.25,
+              "date": "2026-11-01"
+            },
+            {
+              "amount": 1000,
+              "date": "2026-11-10"
+            }
+          ],
+          "email": " c@mail.test ",
+          "emailConfirmed": false,
+          "dueDate": "2026-11-20",
+          "lang": "ne",
+          "trainingType": "Test Course",
+          "emailsPaused": true
+        },
+        {
+          "sn": 2,
+          "fullName": "Enrolled Person",
+          "status": "enrolled",
+          "fee": 10000,
+          "payments": [],
+          "email": "b@mail.test",
+          "emailConfirmed": true,
+          "dueDate": "2026-11-28",
+          "lang": "xx",
+          "trainingType": "",
+          "phone": "9800000002"
+        },
+        {
+          "sn": 4,
+          "fullName": "Paid Person",
+          "status": "enrolled",
+          "fee": 5000,
+          "payments": [
+            {
+              "amount": 5000,
+              "date": "2026-11-01"
+            }
+          ],
+          "email": "d@mail.test",
+          "emailConfirmed": true,
+          "dueDate": "2026-11-28",
+          "lang": "en"
+        },
+        {
+          "sn": 5,
+          "fullName": "No Fee Person",
+          "status": "enrolled",
+          "fee": null,
+          "payments": [],
+          "email": "e@mail.test",
+          "emailConfirmed": true,
+          "dueDate": "2026-11-28",
+          "lang": "en"
+        }
+      ],
+      "settings": {
+        "templates": {
+          "emailSubject": {
+            "en": "S",
+            "ne": ""
+          },
+          "emailBody": {
+            "en": "B",
+            "ne": "N"
+          },
+          "followUp": {
+            "en": "not sent",
+            "ne": ""
+          }
+        },
+        "paymentInstructions": "P",
+        "emailRepeatDays": 3,
+        "emailMaxRepeats": 0,
+        "emailsPaused": true,
+        "ownerCopy": "bcc",
+        "courses": [
+          {
+            "name": "Test Course"
+          }
+        ],
+        "script": {
+          "url": "u",
+          "secret": "s"
+        }
+      }
+    },
+    "expected": {
+      "entries": [
+        {
+          "sn": 2,
+          "name": "Enrolled Person",
+          "email": "b@mail.test",
+          "emailConfirmed": true,
+          "course": "",
+          "fee": 10000,
+          "paid": 0,
+          "dueDate": "2026-11-28",
+          "lang": "both",
+          "emailsPaused": false,
+          "status": "enrolled"
+        },
+        {
+          "sn": 3,
+          "name": "Completed Person",
+          "email": "c@mail.test",
+          "emailConfirmed": false,
+          "course": "Test Course",
+          "fee": 8000,
+          "paid": 4000.25,
+          "dueDate": "2026-11-20",
+          "lang": "ne",
+          "emailsPaused": true,
+          "status": "completed"
+        }
+      ],
+      "settings": {
+        "emailSubject": {
+          "en": "S",
+          "ne": ""
+        },
+        "emailBody": {
+          "en": "B",
+          "ne": "N"
+        },
+        "paymentInstructions": "P",
+        "emailRepeatDays": 3,
+        "emailMaxRepeats": 0,
+        "emailsPaused": true,
+        "ownerCopy": "bcc"
+      }
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Sync payload: empty settings stay empty",
+    "helper": "buildSyncPayload",
+    "input": {
+      "records": [],
+      "settings": {}
+    },
+    "expected": {
+      "entries": [],
+      "settings": {
+        "emailSubject": {
+          "en": "",
+          "ne": ""
+        },
+        "emailBody": {
+          "en": "",
+          "ne": ""
+        },
+        "paymentInstructions": "",
+        "emailRepeatDays": null,
+        "emailMaxRepeats": null,
+        "emailsPaused": false,
+        "ownerCopy": ""
+      }
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Sync fingerprint: empty payload",
+    "helper": "syncFingerprint",
+    "input": {
+      "value": {
+        "entries": [],
+        "settings": {
+          "emailSubject": {
+            "en": "",
+            "ne": ""
+          },
+          "emailBody": {
+            "en": "",
+            "ne": ""
+          },
+          "paymentInstructions": "",
+          "emailRepeatDays": null,
+          "emailMaxRepeats": null,
+          "emailsPaused": false,
+          "ownerCopy": ""
+        }
+      }
+    },
+    "expected": {
+      "value": "d694913fa1d8c2af"
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Sync fingerprint: one setting changed gives a different value",
+    "helper": "syncFingerprint",
+    "input": {
+      "value": {
+        "entries": [],
+        "settings": {
+          "emailSubject": {
+            "en": "",
+            "ne": ""
+          },
+          "emailBody": {
+            "en": "",
+            "ne": ""
+          },
+          "paymentInstructions": "",
+          "emailRepeatDays": null,
+          "emailMaxRepeats": null,
+          "emailsPaused": true,
+          "ownerCopy": ""
+        }
+      }
+    },
+    "expected": {
+      "value": "85a07dc6a0c24156"
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Script link: web app link accepted",
+    "helper": "checkScriptUrl",
+    "input": {
+      "url": " https://script.google.com/macros/s/AKfycbTest_Link-123/exec "
+    },
+    "expected": {
+      "ok": true,
+      "url": "https://script.google.com/macros/s/AKfycbTest_Link-123/exec",
+      "problem": ""
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Script link: Workspace web app link accepted",
+    "helper": "checkScriptUrl",
+    "input": {
+      "url": "https://script.google.com/a/mail.test/macros/s/AKfycbTest/exec"
+    },
+    "expected": {
+      "ok": true,
+      "url": "https://script.google.com/a/mail.test/macros/s/AKfycbTest/exec",
+      "problem": ""
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Script link: test link refused",
+    "helper": "checkScriptUrl",
+    "input": {
+      "url": "https://script.google.com/macros/s/AKfycbTest/dev"
+    },
+    "expected": {
+      "ok": false,
+      "url": "https://script.google.com/macros/s/AKfycbTest/dev",
+      "problem": "This is the test link. Use the web app link that ends in /exec."
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Script link: other site refused",
+    "helper": "checkScriptUrl",
+    "input": {
+      "url": "https://mail.test/macros/s/AKfycbTest/exec"
+    },
+    "expected": {
+      "ok": false,
+      "url": "https://mail.test/macros/s/AKfycbTest/exec",
+      "problem": "This does not look like an email script link. It starts with https://script.google.com/ and ends in /exec."
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Script link: empty",
+    "helper": "checkScriptUrl",
+    "input": {
+      "url": ""
+    },
+    "expected": {
+      "ok": false,
+      "url": "",
+      "problem": "Paste the web app link of your email script."
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Script reply: ok",
+    "helper": "parseScriptReply",
+    "input": {
+      "status": 200,
+      "body": "{\"ok\":true,\"entries\":2,\"dryRun\":true}"
+    },
+    "expected": {
+      "ok": true,
+      "data": {
+        "ok": true,
+        "entries": 2,
+        "dryRun": true
+      }
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Script reply: wrong secret",
+    "helper": "parseScriptReply",
+    "input": {
+      "status": 200,
+      "body": "{\"ok\":false,\"error\":\"bad-secret\"}"
+    },
+    "expected": {
+      "ok": false,
+      "code": "bad-secret",
+      "message": "The secret key does not match the one in the email script. Copy it again from the script."
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Script reply: sign-in page instead of the script",
+    "helper": "parseScriptReply",
+    "input": {
+      "status": 200,
+      "body": "<!DOCTYPE html><html><body>Sign in</body></html>"
+    },
+    "expected": {
+      "ok": false,
+      "code": "not-script",
+      "message": "The link did not answer like the email script. Check that it ends in /exec and that the web app is deployed with access for Anyone."
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Script reply: server error status",
+    "helper": "parseScriptReply",
+    "input": {
+      "status": 500,
+      "body": ""
+    },
+    "expected": {
+      "ok": false,
+      "code": "http",
+      "message": "The email script answered with error 500. Check the script link in Settings."
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Script reply: unknown error keeps the script message",
+    "helper": "parseScriptReply",
+    "input": {
+      "status": 200,
+      "body": "{\"ok\":false,\"error\":\"server\",\"message\":\"Sheet not found\"}"
+    },
+    "expected": {
+      "ok": false,
+      "code": "server",
+      "message": "The email script reported a problem: Sheet not found"
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Send log to History: every kind of row",
+    "helper": "logToHistory",
+    "input": {
+      "rows": [
+        {
+          "id": "3",
+          "time": "2026-11-28T03:20:00.000Z",
+          "date": "2026-11-28",
+          "sn": "8",
+          "name": "Other Trainee",
+          "email": "",
+          "result": "skipped",
+          "reason": "no-email"
+        },
+        {
+          "id": "1",
+          "time": "2026-11-28T03:20:00.000Z",
+          "date": "2026-11-28",
+          "sn": "7",
+          "name": "Test Trainee",
+          "email": "trainee7@mail.test",
+          "result": "sent",
+          "reason": "due-today"
+        },
+        {
+          "id": "2",
+          "time": "2026-11-28T03:20:00.000Z",
+          "date": "2026-11-28",
+          "sn": "7",
+          "name": "Test Trainee",
+          "email": "trainee7@mail.test",
+          "result": "sent",
+          "reason": "repeat-2"
+        },
+        {
+          "id": "4",
+          "time": "2026-11-28T03:20:00.000Z",
+          "date": "2026-11-28",
+          "sn": "7",
+          "name": "Test Trainee",
+          "email": "trainee7@mail.test",
+          "result": "failed",
+          "reason": "error: Invalid email: trainee7@mail"
+        },
+        {
+          "id": "5",
+          "time": "2026-11-28T03:20:00.000Z",
+          "date": "2026-11-28",
+          "sn": "7",
+          "name": "Test Trainee",
+          "email": "trainee7@mail.test",
+          "result": "skipped",
+          "reason": "dry-run"
+        },
+        {
+          "id": "6",
+          "time": "2026-11-28T03:20:00.000Z",
+          "date": "2026-11-28",
+          "sn": "7",
+          "name": "Test Trainee",
+          "email": "trainee7@mail.test",
+          "result": "skipped",
+          "reason": "wording-missing: emailSubject.ne, {paymentInstructions} in emailBody.en"
+        },
+        {
+          "id": "7",
+          "time": "2026-11-28T03:20:00.000Z",
+          "date": "2026-11-28",
+          "sn": "",
+          "name": "",
+          "email": "owner@mail.test",
+          "result": "sent",
+          "reason": "owner-summary"
+        },
+        {
+          "id": "8",
+          "time": "2026-11-28T03:20:00.000Z",
+          "date": "2026-11-28",
+          "sn": "7",
+          "name": "Test Trainee",
+          "email": "trainee7@mail.test",
+          "result": "skipped",
+          "reason": "email-not-confirmed"
+        },
+        {
+          "id": "9",
+          "time": "2026-11-28T03:20:00.000Z",
+          "date": "2026-11-28",
+          "sn": "7",
+          "name": "Test Trainee",
+          "email": "trainee7@mail.test",
+          "result": "skipped",
+          "reason": "quota"
+        }
+      ],
+      "knownLogIds": [],
+      "importedAt": "2026-11-28T05:00:00.000Z",
+      "source": "test-instance-1"
+    },
+    "expected": {
+      "value": [
+        {
+          "at": "2026-11-28T03:20:00.000Z",
+          "type": "emails",
+          "action": "email.sent",
+          "auto": true,
+          "logId": 1,
+          "logSource": "test-instance-1",
+          "importedAt": "2026-11-28T05:00:00.000Z",
+          "result": "Sent to trainee7@mail.test. The payment is due today.",
+          "sn": 7,
+          "name": "Test Trainee"
+        },
+        {
+          "at": "2026-11-28T03:20:00.000Z",
+          "type": "emails",
+          "action": "email.sent",
+          "auto": true,
+          "logId": 2,
+          "logSource": "test-instance-1",
+          "importedAt": "2026-11-28T05:00:00.000Z",
+          "result": "Sent to trainee7@mail.test. Reminder 2 after the due date.",
+          "sn": 7,
+          "name": "Test Trainee"
+        },
+        {
+          "at": "2026-11-28T03:20:00.000Z",
+          "type": "emails",
+          "action": "email.skipped",
+          "auto": true,
+          "logId": 3,
+          "logSource": "test-instance-1",
+          "importedAt": "2026-11-28T05:00:00.000Z",
+          "result": "Not sent: no email address. Send a WhatsApp or SMS message instead.",
+          "sn": 8,
+          "name": "Other Trainee"
+        },
+        {
+          "at": "2026-11-28T03:20:00.000Z",
+          "type": "emails",
+          "action": "email.failed",
+          "auto": true,
+          "logId": 4,
+          "logSource": "test-instance-1",
+          "importedAt": "2026-11-28T05:00:00.000Z",
+          "result": "Not sent to trainee7@mail.test. Gmail said: Invalid email: trainee7@mail",
+          "sn": 7,
+          "name": "Test Trainee"
+        },
+        {
+          "at": "2026-11-28T03:20:00.000Z",
+          "type": "emails",
+          "action": "email.wouldSend",
+          "auto": true,
+          "logId": 5,
+          "logSource": "test-instance-1",
+          "importedAt": "2026-11-28T05:00:00.000Z",
+          "result": "Test mode: an email to trainee7@mail.test would have been sent now.",
+          "sn": 7,
+          "name": "Test Trainee"
+        },
+        {
+          "at": "2026-11-28T03:20:00.000Z",
+          "type": "emails",
+          "action": "email.skipped",
+          "auto": true,
+          "logId": 6,
+          "logSource": "test-instance-1",
+          "importedAt": "2026-11-28T05:00:00.000Z",
+          "result": "Not sent: the email wording in Settings is not complete. Payment email subject, Nepali is empty; {paymentInstructions} cannot be filled in (Payment email text, English).",
+          "sn": 7,
+          "name": "Test Trainee"
+        },
+        {
+          "at": "2026-11-28T03:20:00.000Z",
+          "type": "system",
+          "action": "email.summary",
+          "auto": true,
+          "logId": 7,
+          "logSource": "test-instance-1",
+          "importedAt": "2026-11-28T05:00:00.000Z",
+          "result": "Daily summary sent to owner@mail.test."
+        },
+        {
+          "at": "2026-11-28T03:20:00.000Z",
+          "type": "emails",
+          "action": "email.skipped",
+          "auto": true,
+          "logId": 8,
+          "logSource": "test-instance-1",
+          "importedAt": "2026-11-28T05:00:00.000Z",
+          "result": "Not sent: the email address is not confirmed. Open the registration and tick \"This email address is correct\".",
+          "sn": 7,
+          "name": "Test Trainee"
+        },
+        {
+          "at": "2026-11-28T03:20:00.000Z",
+          "type": "emails",
+          "action": "email.skipped",
+          "auto": true,
+          "logId": 9,
+          "logSource": "test-instance-1",
+          "importedAt": "2026-11-28T05:00:00.000Z",
+          "result": "Not sent: the Gmail daily sending limit was reached. Send this reminder by hand.",
+          "sn": 7,
+          "name": "Test Trainee"
+        }
+      ]
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Send log to History: known and repeated ids are skipped",
+    "helper": "logToHistory",
+    "input": {
+      "rows": [
+        {
+          "id": 4,
+          "time": "2026-11-28T03:20:00.000Z",
+          "date": "2026-11-28",
+          "sn": "7",
+          "name": "Test Trainee",
+          "email": "trainee7@mail.test",
+          "result": "sent",
+          "reason": "due-today"
+        },
+        {
+          "id": 5,
+          "time": "2026-11-28T03:20:00.000Z",
+          "date": "2026-11-28",
+          "sn": "7",
+          "name": "Test Trainee",
+          "email": "trainee7@mail.test",
+          "result": "skipped",
+          "reason": "paused"
+        },
+        {
+          "id": "5",
+          "time": "2026-11-28T03:20:00.000Z",
+          "date": "2026-11-28",
+          "sn": "7",
+          "name": "Test Trainee",
+          "email": "trainee7@mail.test",
+          "result": "skipped",
+          "reason": "paused"
+        },
+        {
+          "id": "x",
+          "time": "2026-11-28T03:20:00.000Z",
+          "date": "2026-11-28",
+          "sn": "7",
+          "name": "Test Trainee",
+          "email": "trainee7@mail.test",
+          "result": "sent",
+          "reason": "due-today"
+        }
+      ],
+      "knownLogIds": [
+        4
+      ],
+      "importedAt": "2026-11-28T05:00:00.000Z",
+      "source": "test-instance-1"
+    },
+    "expected": {
+      "value": [
+        {
+          "at": "2026-11-28T03:20:00.000Z",
+          "type": "emails",
+          "action": "email.skipped",
+          "auto": true,
+          "logId": 5,
+          "logSource": "test-instance-1",
+          "importedAt": "2026-11-28T05:00:00.000Z",
+          "result": "Not sent: payment emails are paused for this person.",
+          "sn": 7,
+          "name": "Test Trainee"
+        }
+      ]
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Send log to History: unreadable time uses the import time",
+    "helper": "logToHistory",
+    "input": {
+      "rows": [
+        {
+          "id": 1,
+          "time": "",
+          "date": "2026-11-28",
+          "sn": "7",
+          "name": "Test Trainee",
+          "email": "trainee7@mail.test",
+          "result": "skipped",
+          "reason": "all-paused"
+        }
+      ],
+      "knownLogIds": [],
+      "importedAt": "2026-11-28T05:00:00.000Z",
+      "source": "test-instance-1"
+    },
+    "expected": {
+      "value": [
+        {
+          "at": "2026-11-28T05:00:00.000Z",
+          "type": "emails",
+          "action": "email.skipped",
+          "auto": true,
+          "logId": 1,
+          "logSource": "test-instance-1",
+          "importedAt": "2026-11-28T05:00:00.000Z",
+          "result": "Not sent: all payment emails are paused in Settings.",
+          "sn": 7,
+          "name": "Test Trainee"
+        }
+      ]
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Highest send-log id in History",
+    "helper": "maxLogId",
+    "input": {
+      "entries": [
+        {
+          "action": "record.created"
+        },
+        {
+          "logId": 12,
+          "logSource": "test-instance-1"
+        },
+        {
+          "logId": 3,
+          "logSource": "test-instance-1"
+        },
+        {
+          "logId": "40",
+          "logSource": "test-instance-1"
+        },
+        {
+          "logId": 90,
+          "logSource": "test-instance-0"
+        }
+      ],
+      "source": "test-instance-1"
+    },
+    "expected": {
+      "value": 12
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Highest send-log id with no email entries",
+    "helper": "maxLogId",
+    "input": {
+      "entries": [],
+      "source": "test-instance-1"
+    },
+    "expected": {
+      "value": 0
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Sync status: not set up",
+    "helper": "syncStatus",
+    "input": {
+      "status": {
+        "configured": false,
+        "currentFingerprint": "a",
+        "syncedFingerprint": ""
+      }
+    },
+    "expected": {
+      "state": "not-set-up",
+      "warn": false
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Sync status: never synced",
+    "helper": "syncStatus",
+    "input": {
+      "status": {
+        "configured": true,
+        "online": true,
+        "currentFingerprint": "a",
+        "syncedFingerprint": "",
+        "lastSyncedAt": "",
+        "lastErrorAt": ""
+      }
+    },
+    "expected": {
+      "state": "never",
+      "warn": true
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Sync status: up to date",
+    "helper": "syncStatus",
+    "input": {
+      "status": {
+        "configured": true,
+        "online": true,
+        "currentFingerprint": "a",
+        "syncedFingerprint": "a",
+        "lastSyncedAt": "2026-11-28T04:00:00.000Z",
+        "lastErrorAt": ""
+      }
+    },
+    "expected": {
+      "state": "up-to-date",
+      "warn": false
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Sync status: changes not sent yet",
+    "helper": "syncStatus",
+    "input": {
+      "status": {
+        "configured": true,
+        "online": true,
+        "currentFingerprint": "b",
+        "syncedFingerprint": "a",
+        "lastSyncedAt": "2026-11-28T04:00:00.000Z",
+        "lastErrorAt": ""
+      }
+    },
+    "expected": {
+      "state": "out-of-date",
+      "warn": true
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Sync status: offline with changes",
+    "helper": "syncStatus",
+    "input": {
+      "status": {
+        "configured": true,
+        "online": false,
+        "currentFingerprint": "b",
+        "syncedFingerprint": "a",
+        "lastSyncedAt": "2026-11-28T04:00:00.000Z",
+        "lastErrorAt": "2026-11-28T05:00:00.000Z"
+      }
+    },
+    "expected": {
+      "state": "offline",
+      "warn": true
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Sync status: offline without changes is still up to date",
+    "helper": "syncStatus",
+    "input": {
+      "status": {
+        "configured": true,
+        "online": false,
+        "currentFingerprint": "a",
+        "syncedFingerprint": "a",
+        "lastSyncedAt": "2026-11-28T04:00:00.000Z",
+        "lastErrorAt": ""
+      }
+    },
+    "expected": {
+      "state": "up-to-date",
+      "warn": false
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Sync status: last attempt failed",
+    "helper": "syncStatus",
+    "input": {
+      "status": {
+        "configured": true,
+        "online": true,
+        "currentFingerprint": "a",
+        "syncedFingerprint": "a",
+        "lastSyncedAt": "2026-11-28T04:00:00.000Z",
+        "lastErrorAt": "2026-11-28T05:00:00.000Z"
+      }
+    },
+    "expected": {
+      "state": "failed",
+      "warn": true
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Unread badge: only new automatic email entries count",
+    "helper": "countUnread",
+    "input": {
+      "entries": [
+        {
+          "at": "2026-11-28T03:20:00.000Z",
+          "importedAt": "2026-11-28T05:00:00.000Z",
+          "type": "emails",
+          "action": "email.sent",
+          "auto": true
+        },
+        {
+          "at": "2026-11-28T03:21:00.000Z",
+          "importedAt": "2026-11-28T05:00:00.000Z",
+          "type": "system",
+          "action": "email.summary",
+          "auto": true
+        },
+        {
+          "at": "2026-11-28T05:10:00.000Z",
+          "type": "records",
+          "action": "record.created",
+          "auto": false
+        },
+        {
+          "at": "2026-11-28T05:11:00.000Z",
+          "type": "system",
+          "action": "sync.done",
+          "auto": true
+        },
+        {
+          "at": "2026-11-27T03:20:00.000Z",
+          "importedAt": "2026-11-27T05:00:00.000Z",
+          "type": "emails",
+          "action": "email.sent",
+          "auto": true
+        }
+      ],
+      "lastSeen": "2026-11-28T04:00:00.000Z"
+    },
+    "expected": {
+      "value": 1
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Tidy: drops Instagram header, day-and-time line and message box",
+    "helper": "tidyChatText",
+    "input": {
+      "text": "maya.gurung_07\nActive 5m ago\nYesterday 10:42 AM\nNamaste didi\nmero naam Maya Gurung ho\nSeen yesterday\nMessage..."
+    },
+    "expected": {
+      "value": "maya.gurung_07\nNamaste didi mero naam Maya Gurung ho"
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Tidy: drops a full date with 'at' and the time, and 'Active 2h ago'",
+    "helper": "tidyChatText",
+    "input": {
+      "text": "Active 2h ago\nMar 5, 2024 at 10:42 AM\nName: Gita Thapa\nPhone 9800000002\nMessage…"
+    },
+    "expected": {
+      "value": "Name: Gita Thapa\nPhone 9800000002"
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Tidy: drops WhatsApp date chips and the encryption notice",
+    "helper": "tidyChatText",
+    "input": {
+      "text": "Today\nMessages and calls are end-to-end encrypted. No one outside of this chat can read them.\nHello, I am Hari from Chitwan\n9:15 pm\nYesterday"
+    },
+    "expected": {
+      "value": "Hello, I am Hari from Chitwan"
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Tidy: drops TikTok comment buttons and relative times",
+    "helper": "tidyChatText",
+    "input": {
+      "text": "Hari Shrestha\nI want palliative care course 3 months\n2h  Reply\nLike\nView 4 more replies\nSee translation\n5-12 · Reply\n3d\nAdd a comment..."
+    },
+    "expected": {
+      "value": "Hari Shrestha\nI want palliative care course 3 months"
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Tidy: drops times in Devanagari digits and numeric dates",
+    "helper": "tidyChatText",
+    "input": {
+      "text": "नाम: सीता राई\n१०:४२\nठेगाना: पोखरा ९:०५ PM\nYesterday at 9:05 PM\n12/03/2024\n05.03.24"
+    },
+    "expected": {
+      "value": "नाम: सीता राई\nठेगाना: पोखरा"
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Tidy: keeps real words that look like app buttons",
+    "helper": "tidyChatText",
+    "input": {
+      "text": "3 months\n1 week\nMonday\nMay\nI like the course\nReply to me please\nMessage me on 9800000003\nComment"
+    },
+    "expected": {
+      "value": "3 months\n1 week\nMonday\nMay\nI like the course\nReply to me please\nMessage me on 9800000003\nComment"
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Join screenshots: drops lines repeated where two screenshots overlap",
+    "helper": "joinScreenshotTexts",
+    "input": {
+      "texts": [
+        "Name: Maya Gurung\nAddress: Butwal\n10:42 AM",
+        "Address: Butwal\nI want the caregiver\ncourse for 2 months\nSeen"
+      ]
+    },
+    "expected": {
+      "value": "Name: Maya Gurung\nAddress: Butwal\nI want the caregiver course for 2 months"
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Join screenshots: skips a half-cut top line before the overlap",
+    "helper": "joinScreenshotTexts",
+    "input": {
+      "texts": [
+        "Name: Hari Shrestha\nPhone 9800000007",
+        "xx partial line\nName: Hari Shrestha\nPhone 9800000007\nAddress: Biratnagar"
+      ]
+    },
+    "expected": {
+      "value": "Name: Hari Shrestha\nPhone 9800000007\nAddress: Biratnagar"
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Join screenshots: keeps a short repeated line, it may be a new message",
+    "helper": "joinScreenshotTexts",
+    "input": {
+      "texts": [
+        "ok",
+        "ok\nPhone 9800000005"
+      ]
+    },
+    "expected": {
+      "value": "ok ok\nPhone 9800000005"
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Join screenshots: ignores an empty screenshot and joins a line broken across two",
+    "helper": "joinScreenshotTexts",
+    "input": {
+      "texts": [
+        "I want the caregiver\ncourse",
+        "",
+        "for 3 months\nPhone: 9800000006"
+      ]
+    },
+    "expected": {
+      "value": "I want the caregiver course for 3 months\nPhone: 9800000006"
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "certificate number format: empty is allowed (plain SN)",
+    "helper": "checkNumberFormat",
+    "input": {
+      "format": ""
+    },
+    "expected": {
+      "ok": true,
+      "problem": ""
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "certificate number format: {sn} alone is allowed",
+    "helper": "checkNumberFormat",
+    "input": {
+      "format": "{sn}"
+    },
+    "expected": {
+      "ok": true,
+      "problem": ""
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "certificate number format: letters, {year} and padded {sn:4}",
+    "helper": "checkNumberFormat",
+    "input": {
+      "format": "C-{year}-{sn:4}"
+    },
+    "expected": {
+      "ok": true,
+      "problem": ""
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "certificate number format: without {sn} is refused",
+    "helper": "checkNumberFormat",
+    "input": {
+      "format": "C-{year}"
+    },
+    "expected": {
+      "ok": false,
+      "problem": "The certificate number format must contain {sn}, so every certificate gets its own number."
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "certificate number format: an unknown word is refused",
+    "helper": "checkNumberFormat",
+    "input": {
+      "format": "{course}-{sn}"
+    },
+    "expected": {
+      "ok": false,
+      "problem": "{course} cannot be used in the certificate number format. Use {sn}, {sn:4} or {year}."
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "certificate number format: an unclosed bracket is refused",
+    "helper": "checkNumberFormat",
+    "input": {
+      "format": "C-{sn"
+    },
+    "expected": {
+      "ok": false,
+      "problem": "A curly bracket in the certificate number format is not closed. Use {sn}, {sn:4} or {year}."
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "certificate number format: {sn:0} is refused",
+    "helper": "checkNumberFormat",
+    "input": {
+      "format": "{sn:0}"
+    },
+    "expected": {
+      "ok": false,
+      "problem": "{sn:0} cannot be used in the certificate number format. Use {sn}, {sn:4} or {year}."
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "certificate number format: more than 40 characters is refused",
+    "helper": "checkNumberFormat",
+    "input": {
+      "format": "ABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJ-{sn}"
+    },
+    "expected": {
+      "ok": false,
+      "problem": "Keep the certificate number format to 40 characters or fewer."
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "certificate number: no format gives the plain SN",
+    "helper": "certificateNumber",
+    "input": {
+      "format": "",
+      "sn": 12,
+      "completedOn": "2026-11-28"
+    },
+    "expected": {
+      "ok": true,
+      "value": "12",
+      "problem": ""
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "certificate number: {sn:4} pads with zeros",
+    "helper": "certificateNumber",
+    "input": {
+      "format": "{sn:4}",
+      "sn": 12,
+      "completedOn": "2026-11-28"
+    },
+    "expected": {
+      "ok": true,
+      "value": "0012",
+      "problem": ""
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "certificate number: year of completion and padded SN",
+    "helper": "certificateNumber",
+    "input": {
+      "format": "C-{year}-{sn:4}",
+      "sn": 12,
+      "completedOn": "2026-11-28"
+    },
+    "expected": {
+      "ok": true,
+      "value": "C-2026-0012",
+      "problem": ""
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "certificate number: padding never cuts a longer SN",
+    "helper": "certificateNumber",
+    "input": {
+      "format": "{sn:2}",
+      "sn": 123,
+      "completedOn": "2026-11-28"
+    },
+    "expected": {
+      "ok": true,
+      "value": "123",
+      "problem": ""
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "certificate number: spaces around the format are dropped",
+    "helper": "certificateNumber",
+    "input": {
+      "format": "  {sn}/{year}  ",
+      "sn": 5,
+      "completedOn": "2027-01-03"
+    },
+    "expected": {
+      "ok": true,
+      "value": "5/2027",
+      "problem": ""
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "certificate number: {year} without a completion date is refused",
+    "helper": "certificateNumber",
+    "input": {
+      "format": "{year}/{sn}",
+      "sn": 12,
+      "completedOn": ""
+    },
+    "expected": {
+      "ok": false,
+      "value": "",
+      "problem": "SN 12 has no completion date, so {year} cannot be filled in."
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "certificate number: no valid SN is refused",
+    "helper": "certificateNumber",
+    "input": {
+      "format": "",
+      "sn": 0,
+      "completedOn": "2026-11-28"
+    },
+    "expected": {
+      "ok": false,
+      "value": "",
+      "problem": "This registration has no valid SN."
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "certificate number: a bad format is refused",
+    "helper": "certificateNumber",
+    "input": {
+      "format": "{name}",
+      "sn": 12,
+      "completedOn": "2026-11-28"
+    },
+    "expected": {
+      "ok": false,
+      "value": "",
+      "problem": "{name} cannot be used in the certificate number format. Use {sn}, {sn:4} or {year}."
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "long date: 28 November 2026",
+    "helper": "formatLongDate",
+    "input": {
+      "date": "2026-11-28"
+    },
+    "expected": {
+      "value": "28 November 2026"
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "long date: single-digit day has no leading zero",
+    "helper": "formatLongDate",
+    "input": {
+      "date": "2027-01-05"
+    },
+    "expected": {
+      "value": "5 January 2027"
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "long date: impossible date gives empty text",
+    "helper": "formatLongDate",
+    "input": {
+      "date": "2026-02-30"
+    },
+    "expected": {
+      "value": ""
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "certificate settings: empty settings name the title and the text",
+    "helper": "certificateSettingsProblems",
+    "input": {
+      "settings": {
+        "certificate": {
+          "title": "",
+          "body": "",
+          "footer": "",
+          "logo": "",
+          "numberFormat": ""
+        }
+      }
+    },
+    "expected": {
+      "value": [
+        "Add the certificate title in Settings, under Certificate.",
+        "Add the certificate text in Settings, under Certificate."
+      ]
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "certificate settings: title and text filled is enough",
+    "helper": "certificateSettingsProblems",
+    "input": {
+      "settings": {
+        "certificate": {
+          "title": "Certificate of Completion",
+          "body": "{name} completed {course}.",
+          "footer": "",
+          "logo": "",
+          "numberFormat": ""
+        }
+      }
+    },
+    "expected": {
+      "value": []
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "certificate settings: unknown word in the footer is named",
+    "helper": "certificateSettingsProblems",
+    "input": {
+      "settings": {
+        "certificate": {
+          "title": "Certificate of Completion",
+          "body": "This is to certify that {name} of {address} has completed {course} ({duration}) on {completedOn}.",
+          "footer": "Signed by {owner}",
+          "logo": "",
+          "numberFormat": ""
+        }
+      }
+    },
+    "expected": {
+      "value": [
+        "The certificate footer uses {owner}, which the app does not know. Fix it in Settings, under Certificate."
+      ]
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "certificate settings: a bad number format is named",
+    "helper": "certificateSettingsProblems",
+    "input": {
+      "settings": {
+        "certificate": {
+          "title": "Certificate of Completion",
+          "body": "This is to certify that {name} of {address} has completed {course} ({duration}) on {completedOn}.",
+          "footer": "Certificate no. {certificateNumber}",
+          "logo": "",
+          "numberFormat": "C-{year}"
+        }
+      }
+    },
+    "expected": {
+      "value": [
+        "The certificate number format must contain {sn}, so every certificate gets its own number. Fix it in Settings, under Certificate."
+      ]
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "certificate settings: missing certificate block counts as empty",
+    "helper": "certificateSettingsProblems",
+    "input": {
+      "settings": {}
+    },
+    "expected": {
+      "value": [
+        "Add the certificate title in Settings, under Certificate.",
+        "Add the certificate text in Settings, under Certificate."
+      ]
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "certificate: completed trainee gives a full page",
+    "helper": "buildCertificate",
+    "input": {
+      "record": {
+        "sn": 12,
+        "fullName": "Test Trainee One",
+        "phone": "",
+        "address": "Test Town",
+        "duration": "3 months",
+        "trainingType": "Test Course A",
+        "status": "completed",
+        "remarks": "",
+        "email": "",
+        "emailConfirmed": false,
+        "fee": null,
+        "payments": [],
+        "dueDate": "",
+        "nextFollowUp": "",
+        "emailsPaused": false,
+        "createdAt": "2026-08-01",
+        "source": "text",
+        "statusDates": {
+          "inquired": "2026-08-01",
+          "enrolled": "2026-08-20",
+          "completed": "2026-11-28"
+        },
+        "lang": "en"
+      },
+      "settings": {
+        "certificate": {
+          "title": "Certificate of Completion",
+          "body": "This is to certify that {name} of {address} has completed {course} ({duration}) on {completedOn}.",
+          "footer": "Certificate no. {certificateNumber}",
+          "logo": "",
+          "numberFormat": ""
+        }
+      }
+    },
+    "expected": {
+      "ok": true,
+      "problems": [],
+      "page": {
+        "sn": 12,
+        "number": "12",
+        "title": "Certificate of Completion",
+        "body": "This is to certify that Test Trainee One of Test Town has completed Test Course A (3 months) on 28 November 2026.",
+        "footer": "Certificate no. 12",
+        "logo": "",
+        "name": "Test Trainee One",
+        "address": "Test Town",
+        "course": "Test Course A",
+        "duration": "3 months",
+        "completedOn": "28 November 2026"
+      }
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "certificate: number format with year and padding is used in the footer",
+    "helper": "buildCertificate",
+    "input": {
+      "record": {
+        "sn": 12,
+        "fullName": "Test Trainee One",
+        "phone": "",
+        "address": "Test Town",
+        "duration": "3 months",
+        "trainingType": "Test Course A",
+        "status": "completed",
+        "remarks": "",
+        "email": "",
+        "emailConfirmed": false,
+        "fee": null,
+        "payments": [],
+        "dueDate": "",
+        "nextFollowUp": "",
+        "emailsPaused": false,
+        "createdAt": "2026-08-01",
+        "source": "text",
+        "statusDates": {
+          "inquired": "2026-08-01",
+          "enrolled": "2026-08-20",
+          "completed": "2026-11-28"
+        },
+        "lang": "en"
+      },
+      "settings": {
+        "certificate": {
+          "title": "Certificate of Completion",
+          "body": "This is to certify that {name} of {address} has completed {course} ({duration}) on {completedOn}.",
+          "footer": "Certificate no. {certificateNumber}",
+          "logo": "",
+          "numberFormat": "C-{year}-{sn:4}"
+        }
+      }
+    },
+    "expected": {
+      "ok": true,
+      "problems": [],
+      "page": {
+        "sn": 12,
+        "number": "C-2026-0012",
+        "title": "Certificate of Completion",
+        "body": "This is to certify that Test Trainee One of Test Town has completed Test Course A (3 months) on 28 November 2026.",
+        "footer": "Certificate no. C-2026-0012",
+        "logo": "",
+        "name": "Test Trainee One",
+        "address": "Test Town",
+        "course": "Test Course A",
+        "duration": "3 months",
+        "completedOn": "28 November 2026"
+      }
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "certificate: Devanagari name and address are kept as typed",
+    "helper": "buildCertificate",
+    "input": {
+      "record": {
+        "sn": 12,
+        "fullName": "परीक्षण प्रशिक्षार्थी",
+        "phone": "",
+        "address": "परीक्षण नगर",
+        "duration": "3 months",
+        "trainingType": "Test Course A",
+        "status": "completed",
+        "remarks": "",
+        "email": "",
+        "emailConfirmed": false,
+        "fee": null,
+        "payments": [],
+        "dueDate": "",
+        "nextFollowUp": "",
+        "emailsPaused": false,
+        "createdAt": "2026-08-01",
+        "source": "text",
+        "statusDates": {
+          "inquired": "2026-08-01",
+          "enrolled": "2026-08-20",
+          "completed": "2026-11-28"
+        },
+        "lang": "en"
+      },
+      "settings": {
+        "certificate": {
+          "title": "Certificate of Completion",
+          "body": "This is to certify that {name} of {address} has completed {course} ({duration}) on {completedOn}.",
+          "footer": "Certificate no. {certificateNumber}",
+          "logo": "",
+          "numberFormat": ""
+        }
+      }
+    },
+    "expected": {
+      "ok": true,
+      "problems": [],
+      "page": {
+        "sn": 12,
+        "number": "12",
+        "title": "Certificate of Completion",
+        "body": "This is to certify that परीक्षण प्रशिक्षार्थी of परीक्षण नगर has completed Test Course A (3 months) on 28 November 2026.",
+        "footer": "Certificate no. 12",
+        "logo": "",
+        "name": "परीक्षण प्रशिक्षार्थी",
+        "address": "परीक्षण नगर",
+        "course": "Test Course A",
+        "duration": "3 months",
+        "completedOn": "28 November 2026"
+      }
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "certificate: enrolled trainee is refused",
+    "helper": "buildCertificate",
+    "input": {
+      "record": {
+        "sn": 12,
+        "fullName": "Test Trainee One",
+        "phone": "",
+        "address": "Test Town",
+        "duration": "3 months",
+        "trainingType": "Test Course A",
+        "status": "enrolled",
+        "remarks": "",
+        "email": "",
+        "emailConfirmed": false,
+        "fee": null,
+        "payments": [],
+        "dueDate": "",
+        "nextFollowUp": "",
+        "emailsPaused": false,
+        "createdAt": "2026-08-01",
+        "source": "text",
+        "statusDates": {
+          "enrolled": "2026-08-20"
+        },
+        "lang": "en"
+      },
+      "settings": {
+        "certificate": {
+          "title": "Certificate of Completion",
+          "body": "This is to certify that {name} of {address} has completed {course} ({duration}) on {completedOn}.",
+          "footer": "Certificate no. {certificateNumber}",
+          "logo": "",
+          "numberFormat": ""
+        }
+      }
+    },
+    "expected": {
+      "ok": false,
+      "problems": [
+        "SN 12 is not marked as completed.",
+        "SN 12 has no completion date."
+      ],
+      "page": null
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "certificate: text uses {address} but the address is empty",
+    "helper": "buildCertificate",
+    "input": {
+      "record": {
+        "sn": 12,
+        "fullName": "Test Trainee One",
+        "phone": "",
+        "address": "",
+        "duration": "3 months",
+        "trainingType": "Test Course A",
+        "status": "completed",
+        "remarks": "",
+        "email": "",
+        "emailConfirmed": false,
+        "fee": null,
+        "payments": [],
+        "dueDate": "",
+        "nextFollowUp": "",
+        "emailsPaused": false,
+        "createdAt": "2026-08-01",
+        "source": "text",
+        "statusDates": {
+          "inquired": "2026-08-01",
+          "enrolled": "2026-08-20",
+          "completed": "2026-11-28"
+        },
+        "lang": "en"
+      },
+      "settings": {
+        "certificate": {
+          "title": "Certificate of Completion",
+          "body": "This is to certify that {name} of {address} has completed {course} ({duration}) on {completedOn}.",
+          "footer": "Certificate no. {certificateNumber}",
+          "logo": "",
+          "numberFormat": ""
+        }
+      }
+    },
+    "expected": {
+      "ok": false,
+      "problems": [
+        "SN 12 has no address, but the certificate text uses {address}."
+      ],
+      "page": null
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "certificate: empty address is fine when the text does not use it",
+    "helper": "buildCertificate",
+    "input": {
+      "record": {
+        "sn": 12,
+        "fullName": "Test Trainee One",
+        "phone": "",
+        "address": "",
+        "duration": "3 months",
+        "trainingType": "Test Course A",
+        "status": "completed",
+        "remarks": "",
+        "email": "",
+        "emailConfirmed": false,
+        "fee": null,
+        "payments": [],
+        "dueDate": "",
+        "nextFollowUp": "",
+        "emailsPaused": false,
+        "createdAt": "2026-08-01",
+        "source": "text",
+        "statusDates": {
+          "inquired": "2026-08-01",
+          "enrolled": "2026-08-20",
+          "completed": "2026-11-28"
+        },
+        "lang": "en"
+      },
+      "settings": {
+        "certificate": {
+          "title": "Certificate of Completion",
+          "body": "{name} has completed {course} on {completedOn}.",
+          "footer": "Certificate no. {certificateNumber}",
+          "logo": "",
+          "numberFormat": ""
+        }
+      }
+    },
+    "expected": {
+      "ok": true,
+      "problems": [],
+      "page": {
+        "sn": 12,
+        "number": "12",
+        "title": "Certificate of Completion",
+        "body": "Test Trainee One has completed Test Course A on 28 November 2026.",
+        "footer": "Certificate no. 12",
+        "logo": "",
+        "name": "Test Trainee One",
+        "address": "",
+        "course": "Test Course A",
+        "duration": "3 months",
+        "completedOn": "28 November 2026"
+      }
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "certificate: no training type is refused",
+    "helper": "buildCertificate",
+    "input": {
+      "record": {
+        "sn": 12,
+        "fullName": "Test Trainee One",
+        "phone": "",
+        "address": "Test Town",
+        "duration": "3 months",
+        "trainingType": "",
+        "status": "completed",
+        "remarks": "",
+        "email": "",
+        "emailConfirmed": false,
+        "fee": null,
+        "payments": [],
+        "dueDate": "",
+        "nextFollowUp": "",
+        "emailsPaused": false,
+        "createdAt": "2026-08-01",
+        "source": "text",
+        "statusDates": {
+          "inquired": "2026-08-01",
+          "enrolled": "2026-08-20",
+          "completed": "2026-11-28"
+        },
+        "lang": "en"
+      },
+      "settings": {
+        "certificate": {
+          "title": "Certificate of Completion",
+          "body": "This is to certify that {name} of {address} has completed {course} ({duration}) on {completedOn}.",
+          "footer": "Certificate no. {certificateNumber}",
+          "logo": "",
+          "numberFormat": ""
+        }
+      }
+    },
+    "expected": {
+      "ok": false,
+      "problems": [
+        "SN 12 has no training type. Pick one in the registration.",
+        "SN 12 has no training type, but the certificate text uses {course}."
+      ],
+      "page": null
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "certificate: empty settings refuse and name what to fill in",
+    "helper": "buildCertificate",
+    "input": {
+      "record": {
+        "sn": 12,
+        "fullName": "Test Trainee One",
+        "phone": "",
+        "address": "Test Town",
+        "duration": "3 months",
+        "trainingType": "Test Course A",
+        "status": "completed",
+        "remarks": "",
+        "email": "",
+        "emailConfirmed": false,
+        "fee": null,
+        "payments": [],
+        "dueDate": "",
+        "nextFollowUp": "",
+        "emailsPaused": false,
+        "createdAt": "2026-08-01",
+        "source": "text",
+        "statusDates": {
+          "inquired": "2026-08-01",
+          "enrolled": "2026-08-20",
+          "completed": "2026-11-28"
+        },
+        "lang": "en"
+      },
+      "settings": {
+        "certificate": {
+          "title": "",
+          "body": "",
+          "footer": "",
+          "logo": "",
+          "numberFormat": ""
+        }
+      }
+    },
+    "expected": {
+      "ok": false,
+      "problems": [
+        "Add the certificate title in Settings, under Certificate.",
+        "Add the certificate text in Settings, under Certificate."
+      ],
+      "page": null
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "certificate: a logo that is not an image is left out",
+    "helper": "buildCertificate",
+    "input": {
+      "record": {
+        "sn": 12,
+        "fullName": "Test Trainee One",
+        "phone": "",
+        "address": "Test Town",
+        "duration": "3 months",
+        "trainingType": "Test Course A",
+        "status": "completed",
+        "remarks": "",
+        "email": "",
+        "emailConfirmed": false,
+        "fee": null,
+        "payments": [],
+        "dueDate": "",
+        "nextFollowUp": "",
+        "emailsPaused": false,
+        "createdAt": "2026-08-01",
+        "source": "text",
+        "statusDates": {
+          "inquired": "2026-08-01",
+          "enrolled": "2026-08-20",
+          "completed": "2026-11-28"
+        },
+        "lang": "en"
+      },
+      "settings": {
+        "certificate": {
+          "title": "Certificate of Completion",
+          "body": "This is to certify that {name} of {address} has completed {course} ({duration}) on {completedOn}.",
+          "footer": "Certificate no. {certificateNumber}",
+          "logo": "javascript:alert(1)",
+          "numberFormat": ""
+        }
+      }
+    },
+    "expected": {
+      "ok": true,
+      "problems": [],
+      "page": {
+        "sn": 12,
+        "number": "12",
+        "title": "Certificate of Completion",
+        "body": "This is to certify that Test Trainee One of Test Town has completed Test Course A (3 months) on 28 November 2026.",
+        "footer": "Certificate no. 12",
+        "logo": "",
+        "name": "Test Trainee One",
+        "address": "Test Town",
+        "course": "Test Course A",
+        "duration": "3 months",
+        "completedOn": "28 November 2026"
+      }
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "certificate: a PNG logo is kept",
+    "helper": "buildCertificate",
+    "input": {
+      "record": {
+        "sn": 12,
+        "fullName": "Test Trainee One",
+        "phone": "",
+        "address": "Test Town",
+        "duration": "3 months",
+        "trainingType": "Test Course A",
+        "status": "completed",
+        "remarks": "",
+        "email": "",
+        "emailConfirmed": false,
+        "fee": null,
+        "payments": [],
+        "dueDate": "",
+        "nextFollowUp": "",
+        "emailsPaused": false,
+        "createdAt": "2026-08-01",
+        "source": "text",
+        "statusDates": {
+          "inquired": "2026-08-01",
+          "enrolled": "2026-08-20",
+          "completed": "2026-11-28"
+        },
+        "lang": "en"
+      },
+      "settings": {
+        "certificate": {
+          "title": "Certificate of Completion",
+          "body": "This is to certify that {name} of {address} has completed {course} ({duration}) on {completedOn}.",
+          "footer": "Certificate no. {certificateNumber}",
+          "logo": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
+          "numberFormat": ""
+        }
+      }
+    },
+    "expected": {
+      "ok": true,
+      "problems": [],
+      "page": {
+        "sn": 12,
+        "number": "12",
+        "title": "Certificate of Completion",
+        "body": "This is to certify that Test Trainee One of Test Town has completed Test Course A (3 months) on 28 November 2026.",
+        "footer": "Certificate no. 12",
+        "logo": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
+        "name": "Test Trainee One",
+        "address": "Test Town",
+        "course": "Test Course A",
+        "duration": "3 months",
+        "completedOn": "28 November 2026"
+      }
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "certificate: text with line breaks keeps them",
+    "helper": "buildCertificate",
+    "input": {
+      "record": {
+        "sn": 12,
+        "fullName": "Test Trainee One",
+        "phone": "",
+        "address": "Test Town",
+        "duration": "3 months",
+        "trainingType": "Test Course A",
+        "status": "completed",
+        "remarks": "",
+        "email": "",
+        "emailConfirmed": false,
+        "fee": null,
+        "payments": [],
+        "dueDate": "",
+        "nextFollowUp": "",
+        "emailsPaused": false,
+        "createdAt": "2026-08-01",
+        "source": "text",
+        "statusDates": {
+          "inquired": "2026-08-01",
+          "enrolled": "2026-08-20",
+          "completed": "2026-11-28"
+        },
+        "lang": "en"
+      },
+      "settings": {
+        "certificate": {
+          "title": "Certificate of Completion",
+          "body": "{name}\n\nhas completed {course}.",
+          "footer": "Certificate no. {certificateNumber}",
+          "logo": "",
+          "numberFormat": ""
+        }
+      }
+    },
+    "expected": {
+      "ok": true,
+      "problems": [],
+      "page": {
+        "sn": 12,
+        "number": "12",
+        "title": "Certificate of Completion",
+        "body": "Test Trainee One\n\nhas completed Test Course A.",
+        "footer": "Certificate no. 12",
+        "logo": "",
+        "name": "Test Trainee One",
+        "address": "Test Town",
+        "course": "Test Course A",
+        "duration": "3 months",
+        "completedOn": "28 November 2026"
+      }
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "logo: PNG data URL is accepted",
+    "helper": "isLogoDataUrl",
+    "input": {
+      "value": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
+    },
+    "expected": {
+      "value": true
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "logo: SVG data URL is refused",
+    "helper": "isLogoDataUrl",
+    "input": {
+      "value": "data:image/svg+xml;base64,PHN2Zy8+"
+    },
+    "expected": {
+      "value": false
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "logo: a web address is refused",
+    "helper": "isLogoDataUrl",
+    "input": {
+      "value": "https://cdn.jsdelivr.net/logo.png"
+    },
+    "expected": {
+      "value": false
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "logo: empty is refused",
+    "helper": "isLogoDataUrl",
+    "input": {
+      "value": ""
+    },
+    "expected": {
+      "value": false
+    },
+    "confirmedBy": "Sarasij"
   }
 ]
