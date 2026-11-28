@@ -7,9 +7,11 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { quote } from "../site/quote.js";
 import { parseRegistration, tidyChatText } from "../site/lib/parser.js";
-import { amountDue, emailDecision } from "../site/lib/payments.js";
+import { amountDue, emailDecision, dailyPlan, paymentEmail } from "../site/lib/payments.js";
 import { remindersFor, markFollowedUp, googleCalendarUrl, icsText, fillTemplate, whatsappUrl, smsUrl } from "../site/lib/reminders.js";
 import { toCsv } from "../site/lib/csv.js";
+import { buildSyncPayload, fingerprint, checkScriptUrl, parseScriptReply, logToHistory, maxLogId, syncStatus } from "../site/lib/sync.js";
+import { countUnread } from "../site/lib/history.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -29,6 +31,16 @@ export const HELPERS = {
   whatsappUrl: (i) => ({ value: whatsappUrl(i.phone, i.text) }),
   smsUrl: (i) => ({ value: smsUrl(i.phone, i.text) }),
   toCsv: (i) => ({ value: toCsv(i.records) }),
+  dailyPlan: (i) => ({ value: dailyPlan(i.entries, { today: i.today, settings: i.settings, log: i.log, dryRun: i.dryRun }) }),
+  paymentEmail: (i) => paymentEmail(i.entry, i.decision, i.settings),
+  buildSyncPayload: (i) => buildSyncPayload(i.records, i.settings),
+  syncFingerprint: (i) => ({ value: fingerprint(i.value) }),
+  checkScriptUrl: (i) => checkScriptUrl(i.url),
+  parseScriptReply: (i) => parseScriptReply(i.status, i.body),
+  logToHistory: (i) => ({ value: logToHistory(i.rows, { knownLogIds: i.knownLogIds, importedAt: i.importedAt, source: i.source }) }),
+  maxLogId: (i) => ({ value: maxLogId(i.entries, i.source) }),
+  syncStatus: (i) => syncStatus(i.status),
+  countUnread: (i) => ({ value: countUnread(i.entries, i.lastSeen) }),
 };
 
 // The painting-quote cases were written before cases named their helper.

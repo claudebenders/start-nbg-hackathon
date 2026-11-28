@@ -84,6 +84,7 @@ export function renderRecordForm(container, opts) {
   const emailInput = h("input", { type: "email", inputmode: "email", autocapitalize: "off", id: id("email"), value: record.email, autocomplete: "off" });
   const emailOk = h("input", { type: "checkbox", id: id("emailConfirmed"), checked: record.emailConfirmed });
   const addressInput = text("address", record.address);
+  const pausedInput = h("input", { type: "checkbox", id: id("emailsPaused"), checked: record.emailsPaused === true });
 
   const hasType = record.trainingType !== "";
   const inList = courses.some((c) => c.name === record.trainingType);
@@ -136,6 +137,9 @@ export function renderRecordForm(container, opts) {
   makeField("dueDate", "Payment due date", dueInput);
   makeField("nextFollowUp", "Next follow-up date", followInput);
   makeField("lang", "Message language", langSelect);
+  const pausedField = makeField("emailsPaused", "", pausedInput);
+  pausedField.label.remove();
+  pausedField.wrap.append(h("div", { class: "check" }, pausedInput, h("label", { for: pausedInput.id }, "Pause payment emails for this person")));
   makeField("remarks", "Remarks", remarksInput);
 
   const formError = h("p", { class: "error", role: "alert", hidden: true });
@@ -165,7 +169,7 @@ export function renderRecordForm(container, opts) {
     }
   }
 
-  for (const name of ["fullName", "phone", "email", "address", "trainingType", "duration", "status", "fee", "dueDate", "nextFollowUp", "lang", "remarks"]) {
+  for (const name of ["fullName", "phone", "email", "address", "trainingType", "duration", "status", "fee", "dueDate", "nextFollowUp", "lang", "emailsPaused", "remarks"]) {
     form.append(fields[name].wrap);
     if (name === "fullName") fields.fullName.wrap.append(missingMsg);
   }
@@ -189,13 +193,14 @@ export function renderRecordForm(container, opts) {
       dueDate: dueInput.value,
       nextFollowUp: followInput.value,
       lang: langSelect.value,
+      emailsPaused: pausedInput.checked,
       remarks: remarksInput.value,
     };
   }
   const snapshot = () => {
     const v = normalizeRecord({ ...record, ...readForm() });
     const o = {};
-    for (const k of [...TEXT_FIELDS, "emailConfirmed", "fee"]) o[k] = v[k];
+    for (const k of [...TEXT_FIELDS, "emailConfirmed", "emailsPaused", "fee"]) o[k] = v[k];
     return JSON.stringify(o);
   };
 

@@ -19,6 +19,13 @@ export const ACTION_LABELS = {
   "message.whatsapp": "WhatsApp opened",
   "message.sms": "SMS opened",
   "followUp.done": "Followed up",
+  "email.sent": "Payment email sent",
+  "email.failed": "Payment email failed",
+  "email.skipped": "Payment email not sent",
+  "email.wouldSend": "Payment email (test mode)",
+  "email.summary": "Daily summary email",
+  "sync.done": "Payment list sent to the email script",
+  "sync.failed": "Email script could not be reached",
 };
 
 export function describe(entry) {
@@ -38,7 +45,7 @@ export function filterHistory(entries, { type = "", sn = null } = {}) {
 
 export function countUnread(entries, lastSeenIso) {
   const seen = lastSeenIso || "";
-  return entries.filter((e) => e.auto === true && e.at > seen).length;
+  return entries.filter((e) => e.auto === true && e.type === "emails" && (e.importedAt || e.at) > seen).length;
 }
 
 const listeners = new Set();
@@ -62,6 +69,18 @@ export async function log({ type, action, sn, name, result, auto = false }) {
   if (result !== undefined) entry.result = result;
   await addHistoryEntry(entry);
   notify();
+}
+
+// Saves entries made elsewhere (the email script's send log). Entries keep their own at/auto/logId fields.
+export async function importAuto(entries) {
+  let added = 0;
+  for (const entry of Array.isArray(entries) ? entries : []) {
+    if (!entry || !HISTORY_TYPES.includes(entry.type) || typeof entry.action !== "string" || entry.action === "") continue;
+    await addHistoryEntry(entry);
+    added += 1;
+  }
+  if (added > 0) notify();
+  return added;
 }
 
 export async function list(filters) {

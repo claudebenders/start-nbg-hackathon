@@ -1,9 +1,12 @@
 // Settings screen: courses, follow-ups, payment emails, how to pay, message wording, certificate.
-import { h, clear, toast } from "./dom.js";
+import { h, clear, toast, formatDateTime } from "./dom.js";
 import { state, on, reloadSettings } from "./state.js";
 import { normalizeSettings } from "../lib/records.js";
 import { saveSettings } from "../lib/store.js";
 import * as history from "../lib/history.js";
+import { checkScriptUrl } from "../lib/sync.js";
+import { testConnection } from "./sync-runner.js";
+import { mountSyncStatus } from "./sync-status.js";
 
 const DEFAULT_PLACEHOLDERS = [
   ["name", "full name"],
@@ -29,6 +32,7 @@ let form = null;       // element refs for the current render
 let loaded = "";       // serialized values when the form was last rendered
 let placeholders = DEFAULT_PLACEHOLDERS;
 let uid = 0;
+let stopStatus = null;  // stops the sync status line of the previous render
 
 export function isDirty() {
   return Boolean(form) && serialize() !== loaded;
@@ -160,6 +164,12 @@ function renderForm() {
   renumber();
 
   const i = form.inputs;
+  i.emailsPaused = h("input", { type: "checkbox", id: "settings-emailsPaused", checked: s.emailsPaused === true });
+  i.scriptUrl = h("input", { type: "url", id: "settings-script-url", value: s.script.url, autocomplete: "off", spellcheck: "false", inputmode: "url" });
+  i.scriptSecret = h("input", { type: "password", id: "settings-script-secret", value: s.script.secret, autocomplete: "off", spellcheck: "false" });
+  i.ownerCopy = h("select", { id: "settings-ownerCopy" },
+    [["", "Not chosen"], ["none", "No copy"], ["bcc", "A copy of every email (BCC)"], ["summary", "One summary email after each daily run"]]
+      .map(([v, l]) => h("option", { value: v, selected: v === s.ownerCopy }, l)));
   i.followUpDays = numInput("followUpDays", s.followUpDays, 1);
   i.maxFollowUps = numInput("maxFollowUps", s.maxFollowUps, 0);
   i.emailRepeatDays = numInput("emailRepeatDays", s.emailRepeatDays, 1);
@@ -180,6 +190,44 @@ function renderForm() {
     tplFieldsets.push(h("div", {}, h("h3", {}, label), field("English", en), field("Nepali", ne)));
   }
 
+  const secretToggle = h("button", { type: "button", class: "secondary", "aria-pressed": "false", "aria-controls": i.scriptSecret.id, onclick: () => {
+    const show = i.scriptSecret.type === "password";
+    i.scriptSecret.type = show ? "text" : "password";
+    secretToggle.textContent = show ? "Hide" : "Show";
+    secretToggle.setAttribute("aria-pressed", show ? "true" : "false");
+  } }, "Show");
+  const testResult = h("p", { class: "hint", id: "settings-script-test", role: "status" });
+  const testBtn = h("button", { type: "button", class: "secondary", onclick: async () => {
+    testBtn.disabled = true;
+    testResult.textContent = "Testing…";
+    try {
+      const res = await testConnection(i.scriptUrl.value, i.scriptSecret.value);
+      if (res.ok) {
+        const d = res.data;
+        testResult.textContent = `Connected. ${d.entries} on the payment list. `
+          + (d.dryRun ? "Test mode is on: emails are recorded, not sent. " : "Emails are sent for real. ")
+          + (d.lastRun ? `Last daily run: ${formatDateTime(d.lastRun)}.` : "The daily run has not run yet.")
+          + (isDirty() ? " Save settings to use this link." : "");
+      } else {
+        testResult.textContent = res.message;
+      }
+    } catch (err) {
+      console.error(err);
+      testResult.textContent = "The test could not be run.";
+    }
+    testBtn.disabled = false;
+  } }, "Test connection");
+  const scriptFieldset = h("fieldset", {}, h("legend", {}, "Email script"),
+    h("p", { class: "hint" }, "Payment emails are sent by a small script in your own Google account. The setup guide (apps-script/SETUP.md) takes about 10 minutes."),
+    field("Script link", i.scriptUrl, "The Web app URL from the setup guide, step 6. It ends in /exec."),
+    field("Secret key", i.scriptSecret, "From the setup guide, step 3."),
+    h("div", { class: "actions" }, secretToggle),
+    h("div", { class: "actions" }, testBtn),
+    testResult,
+    field("Copy of each email to you", i.ownerCopy, "Copies go to the Google account that runs the email script."));
+  if (stopStatus) stopStatus();
+  stopStatus = mountSyncStatus(scriptFieldset, { mode: "full" }).stop;
+
   const dl = h("dl", {}, placeholders.map(([n, d]) => [h("dt", {}, `{${n}}`), h("dd", {}, d)]));
 
   form.el = h("form", { id: "settings-form", novalidate: true, onsubmit: onSubmit },
@@ -190,8 +238,12 @@ function renderForm() {
       field("Follow-up after how many days", i.followUpDays),
       field("Number of follow-ups before stopping", i.maxFollowUps)),
     h("fieldset", {}, h("legend", {}, "Payment emails"),
+      h("div", { class: "field" },
+        h("div", { class: "check" }, i.emailsPaused, h("label", { for: i.emailsPaused.id }, "Pause all payment emails")),
+        h("p", { class: "hint" }, "While this is ticked, the email script sends no payment emails. It takes effect at the next sync.")),
       field("Days between repeat emails", i.emailRepeatDays),
       field("Number of repeat emails", i.emailMaxRepeats)),
+    scriptFieldset,
     h("fieldset", {}, h("legend", {}, "How to pay"),
       field("Payment instructions", i.paymentInstructions, "Bank account, eSewa or Khalti details, exactly as you want people to see them.")),
     h("fieldset", {}, h("legend", {}, "Message wording"),
@@ -218,6 +270,7 @@ function raw() {
     followUpDays: i.followUpDays.value, maxFollowUps: i.maxFollowUps.value,
     emailRepeatDays: i.emailRepeatDays.value, emailMaxRepeats: i.emailMaxRepeats.value,
     paymentInstructions: i.paymentInstructions.value,
+    emailsPaused: i.emailsPaused.checked, scriptUrl: i.scriptUrl.value, scriptSecret: i.scriptSecret.value, ownerCopy: i.ownerCopy.value,
     templates: Object.fromEntries(Object.entries(form.templates).map(([k, t]) => [k, { en: t.en.value, ne: t.ne.value }])),
     certificate: { title: i.certTitle.value, body: i.certBody.value, footer: i.certFooter.value },
   };
@@ -278,6 +331,11 @@ async function save() {
     if (res.error) problems.push([i[key], res.error]);
     else ints[key] = res.value;
   }
+  const link = i.scriptUrl.value.trim();
+  const key = i.scriptSecret.value.trim();
+  const linkCheck = checkScriptUrl(link);
+  if (link !== "" && !linkCheck.ok) problems.push([i.scriptUrl, linkCheck.problem]);
+  if (link !== "" && key === "") problems.push([i.scriptSecret, "Paste the secret key too."]);
   if (problems.length) {
     problems.forEach(([c, m]) => showError(c, m));
     problems[0][0].focus();
@@ -291,7 +349,9 @@ async function save() {
     paymentInstructions: r.paymentInstructions,
     templates: r.templates,
     certificate: r.certificate,
-    script: state.settings.script,
+    emailsPaused: i.emailsPaused.checked,
+    ownerCopy: i.ownerCopy.value,
+    script: { url: linkCheck.url, secret: key },
     lastBackup: state.settings.lastBackup,
   });
   const unknown = findUnknownWords(next.templates);

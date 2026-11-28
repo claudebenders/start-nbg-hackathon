@@ -13,13 +13,15 @@ import {
 } from "../lib/store.js";
 import * as history from "../lib/history.js";
 import { openMessageDialog } from "./messages.js";
+import { mountSyncStatus } from "./sync-status.js";
+import { afterRestore } from "./sync-runner.js";
 
 const BOM = "﻿";
 const FIELD_LABELS = {
   fullName: "Full name", phone: "Phone", email: "Email", emailConfirmed: "Email confirmed",
   address: "Address", trainingType: "Training type", duration: "Duration", fee: "Fee",
   dueDate: "Payment due date", nextFollowUp: "Next follow-up date", lang: "Message language",
-  remarks: "Remarks",
+  remarks: "Remarks", emailsPaused: "Emails paused",
 };
 const STATUS_LABELS = { inquired: "Inquired", enrolled: "Enrolled", completed: "Completed" };
 
@@ -82,10 +84,12 @@ export function initRegistrations(panel) {
     el.tbody);
   el.empty = h("div", { id: "reg-empty", class: "empty", hidden: true });
 
+  const syncHost = h("div", { class: "sync-host" });
   panel.append(
     h("h2", { tabindex: "-1" }, "Registrations"),
-    el.banner, el.toolbar, el.count, el.actions, el.restoreError, el.hint, el.table, el.empty);
+    el.banner, syncHost, el.toolbar, el.count, el.actions, el.restoreError, el.hint, el.table, el.empty);
 
+  mountSyncStatus(syncHost, { mode: "compact" });
   on("records-changed", () => { render(); updateBanner(); });
   on("settings-changed", () => { render(); updateBanner(); });
   on("navigate", (d) => {
@@ -488,6 +492,7 @@ async function onRestoreFile() {
     await safeLog({ type: "system", action: "backup.restored", result: `${obj.records.length} registrations, backup from ${when}` });
     await reloadSettings();
     await reloadRecords();
+    try { await afterRestore(); } catch (err) { console.error(err); }
     toast("Backup restored.");
   } catch (e) {
     console.error(e);

@@ -29,6 +29,8 @@ export function emptySettings() {
     maxFollowUps: null,
     emailRepeatDays: null,
     emailMaxRepeats: null,
+    emailsPaused: false,
+    ownerCopy: "",
     paymentInstructions: "",
     templates: { followUp: pair(), payment: pair(), emailSubject: pair(), emailBody: pair() },
     certificate: { title: "", body: "", footer: "" },
@@ -56,6 +58,8 @@ export function normalizeSettings(raw) {
   out.maxFollowUps = nonNegInt(src.maxFollowUps);
   out.emailRepeatDays = nonNegInt(src.emailRepeatDays);
   out.emailMaxRepeats = nonNegInt(src.emailMaxRepeats);
+  out.emailsPaused = src.emailsPaused === true;
+  out.ownerCopy = ["", "none", "bcc", "summary"].includes(src.ownerCopy) ? src.ownerCopy : "";
   out.paymentInstructions = src.paymentInstructions == null ? "" : String(src.paymentInstructions);
   const t = isObject(src.templates) ? src.templates : {};
   for (const key of Object.keys(out.templates)) {

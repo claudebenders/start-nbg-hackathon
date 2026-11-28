@@ -1,7 +1,8 @@
 // Check: the slop scan.
-// Looks through everything a customer could see (the site folder) for text that
+// Looks through everything a customer or the business relies on (the site and
+// the email script) for text that
 // looks finished but is not: filler, leftovers and unfinished markers.
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join, relative } from "node:path";
 
@@ -36,6 +37,11 @@ export function slopScan() {
   const files = filesIn(join(root, "site")).filter((f) => /\.(html|js|css|json|md|txt)$/.test(f));
   if (files.length === 0) {
     return { files: 0, problems: ["the site folder has no pages to scan. Nothing to check means nothing was checked."] };
+  }
+  // The email script is also something the business relies on: same rules.
+  const scriptDir = join(root, "apps-script");
+  if (existsSync(scriptDir)) {
+    files.push(...filesIn(scriptDir).filter((f) => /\.(gs|js|json|md|txt)$/.test(f)));
   }
   for (const file of files) {
     readFileSync(file, "utf8")

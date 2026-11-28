@@ -26,17 +26,64 @@ export function hasUnsavedReview() {
 export function onShow() {}
 
 function renderSources() {
+  stopActiveSource();
   if (sourcesRow) { sourcesRow.remove(); sourcesRow = null; }
   if (sourceHost) { sourceHost.remove(); sourceHost = null; }
   if (sources.length === 0) return;
   sourcesRow = h("div", { class: "capture-sources actions" }, sources.map((s) =>
-    h("button", { type: "button", class: "secondary", onclick: () => {
-      clear(sourceHost);
-      s.mount(sourceHost, { useText });
-    } }, s.label)));
+    h("button", { type: "button", class: "secondary", dataset: { source: s.id }, "aria-pressed": "false",
+      onclick: () => openSource(s.id) }, s.label)));
   sourceHost = h("div", { class: "capture-source-host" });
   step1.insertBefore(sourcesRow, textArea.previousElementSibling);
   step1.insertBefore(sourceHost, textArea.previousElementSibling);
+}
+
+let activeCleanup = null;
+let activeSourceId = null;
+
+function stopActiveSource() {
+  const fn = activeCleanup;
+  activeCleanup = null;
+  activeSourceId = null;
+  if (sourcesRow) sourcesRow.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", "false"));
+  if (typeof fn === "function") { try { fn(); } catch (e) { console.error(e); } }
+}
+
+function openSource(id) {
+  const s = sources.find((x) => x.id === id);
+  if (!s || !sourceHost) return false;
+  stopActiveSource();
+  clear(sourceHost);
+  activeSourceId = id;
+  sourcesRow.querySelectorAll("button").forEach((b) =>
+    b.setAttribute("aria-pressed", b.dataset.source === id ? "true" : "false"));
+  const result = s.mount(sourceHost, sourceContext);
+  if (typeof result === "function") activeCleanup = result;
+  return true;
+}
+
+export function openCaptureSource(id) { return openSource(id); }
+
+export function stopCaptureSources() { stopActiveSource(); }
+
+const sourceContext = {
+  useText,
+  putText,
+  getText: () => textArea.value,
+  focusText: () => textArea.focus(),
+  showText: () => textArea.scrollIntoView({ block: "center", behavior: "smooth" }),
+};
+
+function putText(text, source) {
+  textArea.value = String(text == null ? "" : text);
+  currentSource = source === "screenshot" || source === "voice" ? source : "text";
+  errorEl.hidden = true;
+}
+
+const pendingHints = [];
+export function addCaptureHint(text) {
+  if (!textArea) { pendingHints.push(text); return; }
+  textArea.after(h("p", { class: "hint capture-hint" }, text));
 }
 
 function useText(text, source) {
@@ -62,9 +109,11 @@ export function initCapture(panel) {
   step2 = h("div", { class: "capture-step2", hidden: true });
   panel.append(h("h2", { tabindex: "-1" }, "Capture a registration"), step1, step2);
   renderSources();
+  while (pendingHints.length > 0) addCaptureHint(pendingHints.shift());
 }
 
 function clearAll() {
+  stopActiveSource();
   textArea.value = "";
   currentSource = "text";
   errorEl.hidden = true;
@@ -72,6 +121,7 @@ function clearAll() {
 }
 
 function readDetails() {
+  stopActiveSource();
   errorEl.hidden = true;
   const text = textArea.value;
   if (text.trim() === "") {
@@ -163,6 +213,8 @@ async function saveRecord(values, source) {
   textArea.value = "";
   currentSource = "text";
   errorEl.hidden = true;
+  stopActiveSource();
+  if (sourceHost) clear(sourceHost);
   closeReview();
   toast("Saved as SN " + saved.sn + ".");
   emit("navigate", { tab: "registrations", sn: saved.sn, highlight: true });

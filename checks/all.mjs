@@ -6,6 +6,7 @@ import { selfTest } from "./self-test.mjs";
 import { runCases } from "./run-cases.mjs";
 import { goalposts } from "./goalposts.mjs";
 import { slopScan } from "./slop-scan.mjs";
+import { sharedCode } from "./shared-code.mjs";
 
 function safely(name, check, lines) {
   try {
@@ -56,6 +57,18 @@ export function runAll() {
     lines.push(`Slop scan: ${scan.files} files read, ${scan.problems.length} problems`);
     lines.push(...scan.problems.map((p) => `  SLOP   ${p}`));
     if (scan.problems.length > 0) ok = false;
+  }
+
+  const shared = safely("Shared payment rules", sharedCode, lines);
+  if (!shared) ok = false;
+  else {
+    lines.push(
+      shared.problems.length === 0
+        ? `Shared payment rules: Code.gs matches payments.js (${shared.lines} lines)`
+        : "Shared payment rules: Code.gs and payments.js DIFFER",
+    );
+    lines.push(...shared.problems.map((p) => `  DIFFER ${p}`));
+    if (shared.problems.length > 0) ok = false;
   }
 
   lines.push(ok ? "RESULT: all checks passed" : "RESULT: checks FAILED. Not done yet.");

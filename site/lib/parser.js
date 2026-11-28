@@ -279,10 +279,23 @@ export function parseRegistration(text, { courses = [] } = {}) {
 }
 
 const TIME = "(?:[01]?\\d|2[0-3])[:.][0-5]\\d(?:[ \\t]?[AaPp]\\.?[Mm]\\.?)?";
+const MONTH = "(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\\.?";
+const DATE = `(?:\\d{1,2}[ \\t]+${MONTH}(?:,?[ \\t]+\\d{4})?|${MONTH}[ \\t]+\\d{1,2}(?:,?[ \\t]+\\d{4})?|\\d{1,2}[/.-]\\d{1,2}[/.-](?:\\d{4}|\\d{2}))`;
 const TIME_LINE_RE = new RegExp(
-  `^(?:(?:today|yesterday|mon|tue|wed|thu|fri|sat|sun)[a-z]*,?[ \\t]+)?${TIME}$`, "i");
+  `^(?:(?:(?:today|yesterday|mon|tue|wed|thu|fri|sat|sun)[a-z]*|${DATE}),?[ \\t]+(?:at[ \\t]+)?)?${TIME}$`, "i");
+const DATE_LINE_RE = new RegExp(`^(?:today|yesterday|${DATE})$`, "i");
 const TRAILING_TIME_RE = new RegExp(`[ \\t]+${TIME}$`);
 const NOISE_LINE_RE = /^(?:seen|delivered|sent|read)(?:[ \t]+(?:just now|by .*|at .*|\d.*))?$|^(?:liked|loved) a message$|^.*reacted .* to (?:your|a|their) message$|^(?:you )?replied to (?:you|them|yourself)$|^.* replied to you$|^typing\.*$|^active now$/i;
+const RELATIVE = "(?:\\d{1,2}[ \\t]?[hdw]|\\d{1,2}[ \\t]?(?:[smhdwy]|mins?|minutes?|hrs?|hours?|days?|weeks?|months?|years?)[ \\t]+ago|just now)";
+const CHROME_WORD = "(?:reply|like|translate|see translation|view translation|view profile|view(?:[ \\t]+\\d{1,3})?(?:[ \\t]+more)?[ \\t]+repl(?:y|ies)|hide repl(?:y|ies))";
+const SEP = "[ \\t]*[·•|]?[ \\t]*";
+const CHROME_LINE_RE = new RegExp(
+  `^(?:${RELATIVE}|seen[ \\t]+(?:today|yesterday)|active[ \\t]+(?:today|yesterday|${RELATIVE}))$` +
+    `|^(?:(?:${RELATIVE}|\\d{1,2}-\\d{1,2})${SEP})?${CHROME_WORD}(?:${SEP}(?:${CHROME_WORD}|\\d{1,6}))*$` +
+    `|^(?:send |write a |type a |add a )?(?:message|comment)[ \\t]*(?:\\.{2,}|…)$` +
+    `|end-to-end encrypted`,
+  "i",
+);
 const EMOJI_ONLY_RE = /^[\p{Extended_Pictographic}‍️\s]+$/u;
 
 export function tidyChatText(text) {
@@ -290,8 +303,11 @@ export function tidyChatText(text) {
   const kept = [];
   for (const rawLine of lines) {
     let line = rawLine.trim();
-    if (line === "" || TIME_LINE_RE.test(line) || NOISE_LINE_RE.test(line) || EMOJI_ONLY_RE.test(line)) continue;
-    line = line.replace(TRAILING_TIME_RE, "").trim();
+    const latin = toLatinDigits(line);
+    if (line === "" || TIME_LINE_RE.test(latin) || DATE_LINE_RE.test(latin) || NOISE_LINE_RE.test(latin) ||
+        CHROME_LINE_RE.test(latin) || EMOJI_ONLY_RE.test(line)) continue;
+    const trailing = TRAILING_TIME_RE.exec(latin);
+    if (trailing) line = line.slice(0, trailing.index).trim();
     if (line === "") continue;
     const previous = kept[kept.length - 1];
     if (previous !== undefined && /^[a-z]/.test(line) && !/[.!?।:]$/.test(previous)) {
@@ -301,4 +317,30 @@ export function tidyChatText(text) {
     }
   }
   return kept.join("\n");
+}
+
+const sameLine = (s) => s.toLowerCase().replace(/\s+/g, " ").trim();
+
+export function joinScreenshotTexts(texts) {
+  const pages = (Array.isArray(texts) ? texts : [])
+    .map((t) => tidyChatText(t))
+    .filter((t) => t !== "")
+    .map((t) => t.split("\n"));
+  const out = [];
+  for (const page of pages) {
+    let drop = 0;
+    search:
+    for (let skip = 0; skip <= 1 && out.length > 0; skip += 1) {
+      for (let k = Math.min(out.length, page.length - skip); k >= 1; k -= 1) {
+        const tail = out.slice(out.length - k).map(sameLine);
+        const head = page.slice(skip, skip + k).map(sameLine);
+        if (tail.every((line, i) => line === head[i]) && tail.join("").replace(/ /g, "").length >= 8) {
+          drop = skip + k;
+          break search;
+        }
+      }
+    }
+    out.push(...page.slice(drop));
+  }
+  return tidyChatText(out.join("\n"));
 }

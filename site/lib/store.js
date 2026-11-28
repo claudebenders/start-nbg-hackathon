@@ -157,13 +157,15 @@ export async function exportBackup(nowIso) {
     req(s.meta.get("lastSeenHistoryAt")).then((v) => { r.lastSeen = v; });
   });
   const records = (out.records || []).map(normalizeRecord).sort((a, b) => a.sn - b.sn);
+  const settings = normalizeSettings(out.settings ?? {});
+  settings.script = { ...settings.script, secret: "" };
   return {
     format: "registration-helper-backup",
     version: BACKUP_VERSION,
     exportedAt: nowIso,
     snCounter: Number(out.snCounter) || 0,
     lastSeenHistoryAt: out.lastSeen || "",
-    settings: normalizeSettings(out.settings ?? {}),
+    settings,
     records,
     history: out.history || [],
   };
@@ -179,6 +181,7 @@ export async function importBackup(obj) {
       req(s.meta.get("lastSeenHistoryAt")),
       req(s.settings.get("main")),
     ]).then(([counter, lastSeen, oldSettings]) => {
+      const currentScript = (oldSettings && oldSettings.script && typeof oldSettings.script === "object") ? oldSettings.script : {};
       const currentLastBackup = (oldSettings && typeof oldSettings.lastBackup === "string") ? oldSettings.lastBackup : "";
       s.records.clear();
       s.history.clear();
@@ -191,6 +194,8 @@ export async function importBackup(obj) {
       }
       for (const e of history) s.history.put(e);
       const settings = normalizeSettings(obj.settings ?? {});
+      if (settings.script.url === "") settings.script.url = typeof currentScript.url === "string" ? currentScript.url : "";
+      if (settings.script.secret === "") settings.script.secret = typeof currentScript.secret === "string" ? currentScript.secret : "";
       settings.lastBackup = currentLastBackup > settings.lastBackup ? currentLastBackup : settings.lastBackup;
       s.settings.put(settings, "main");
       s.meta.put(Math.max(Number(counter) || 0, Number(obj.snCounter) || 0, maxSn), "snCounter");

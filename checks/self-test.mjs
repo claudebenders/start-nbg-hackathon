@@ -6,6 +6,7 @@
 import { fileURLToPath } from "node:url";
 import { HELPERS, runCases, canonical } from "./run-cases.mjs";
 import { findSlop } from "./slop-scan.mjs";
+import { compareShared, BEGIN, END } from "./shared-code.mjs";
 
 export function selfTest() {
   const problems = [];
@@ -43,6 +44,16 @@ export function selfTest() {
   }
   if (findSlop("A painting quote in ten seconds.").length > 0) {
     problems.push("the slop scan flags ordinary text. It would cry wolf.");
+  }
+  const sample = `${BEGIN}\nfunction sample() {\n  return 1;\n}\n${END}\n`;
+  if (compareShared(sample, sample.replace(/\n/g, "\r\n")).problems.length !== 0) {
+    problems.push("the shared payment rules check rejects identical copies. It would cry wolf.");
+  }
+  if (compareShared(sample, sample.replace("return 1", "return 2")).problems.length === 0) {
+    problems.push("the shared payment rules check no longer notices a changed rule. The check has been weakened.");
+  }
+  if (compareShared(sample, "function sample() {\n  return 1;\n}\n").problems.length === 0) {
+    problems.push("the shared payment rules check accepts a copy without markers. The check has been weakened.");
   }
   return { problems };
 }

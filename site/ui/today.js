@@ -10,6 +10,7 @@ import {
   emailsSentToday, followUpResult, icsStamp, reminderUid,
 } from "../lib/agenda.js";
 import { copyText, messageLinks, logMessage, openMessageDialog } from "./messages.js";
+import { mountSyncStatus } from "./sync-status.js";
 
 let panelEl = null;
 let body = null;
@@ -21,7 +22,9 @@ export function initToday(panel) {
   panelEl = panel;
   clear(panel);
   body = h("div", { class: "today-body" });
-  panel.append(h("h2", { tabindex: "-1" }, "Today"), body);
+  const syncHost = h("div", { class: "sync-host" });
+  panel.append(h("h2", { tabindex: "-1" }, "Today"), syncHost, body);
+  mountSyncStatus(syncHost, { mode: "compact" });
   render();
   on("records-changed", render);
   on("settings-changed", render);
