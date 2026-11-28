@@ -119,7 +119,7 @@ export function renderRecordForm(container, opts) {
   form.append(...intro);
 
   makeField("fullName", "Full name (required)", nameInput);
-  makeField("phone", "Phone", phoneInput, { hint: "10 digits, starting with 9. +977 is removed." });
+  makeField("phone", "Phone", phoneInput, { hint: "Any number. Nepali digits and +977 are converted; numbers that aren't a normal mobile are highlighted to check." });
   const emailField = makeField("email", "Email", emailInput);
   const emailTick = h("div", { class: "check" }, emailOk, h("label", { for: emailOk.id }, "This email address is correct"));
   emailField.wrap.append(emailTick);
@@ -299,6 +299,8 @@ export function renderRecordForm(container, opts) {
   phoneInput.addEventListener("blur", () => {
     const n = normalizePhone(phoneInput.value);
     if (phoneInput.value.trim() !== "" && n.value !== phoneInput.value) phoneInput.value = n.value;
+    if (phoneInput.value.trim() !== "" && !n.valid) setNote("phone", "This is not a normal mobile number. Please check it.");
+    else if (fields.phone.note) setNote("phone", "");
     if (mode !== "new") return;
     const dup = n.valid && n.value !== "" ? findDuplicate((r) => r.phone === n.value) : null;
     duplicateNotice("phone", dup ? `A registration with this phone already exists: SN ${dup.sn}, ${dup.fullName}` : "");

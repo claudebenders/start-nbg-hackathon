@@ -375,13 +375,12 @@
     },
     "expected": {
       "fullName": "Kiran Tamang",
-      "phone": "",
-      "remarks": "98000001",
+      "phone": "98000001",
       "unsure": [
         "phone"
       ]
     },
-    "confirmedBy": "Sarasij"
+    "confirmedBy": "Sarasij, 2026-11-28: any phone number is kept, odd ones only highlighted"
   },
   {
     "name": "Parser no courses in Settings: training type stays empty",
@@ -7449,13 +7448,13 @@
       "courses": []
     },
     "expected": {
-      "phone": "",
+      "phone": "12345",
       "unsure": [
         "phone"
       ],
-      "remarks": "wants evening class; 12345"
+      "remarks": "wants evening class"
     },
-    "confirmedBy": "Sarasij"
+    "confirmedBy": "Sarasij, 2026-11-28: any phone number is kept, odd ones only highlighted"
   },
   {
     "name": "AI clean-up: bad email is dropped, marked unsure and kept in remarks",
@@ -7638,5 +7637,52 @@
       "transcript": "a b\nc"
     },
     "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "Parser 96 mobile in Devanagari digits",
+    "helper": "parseRegistration",
+    "input": {
+      "text": "naam Hari, phone ९६१२३४५६७८",
+      "courses": []
+    },
+    "expected": {
+      "fullName": "Hari",
+      "phone": "9612345678",
+      "unsure": []
+    },
+    "confirmedBy": "Sarasij, 2026-11-28: any phone number is kept, odd ones only highlighted"
+  },
+  {
+    "name": "Parser Devanagari landline is kept and highlighted",
+    "helper": "parseRegistration",
+    "input": {
+      "text": "Name: Gita, landline ०१-४४१२३४५",
+      "courses": []
+    },
+    "expected": {
+      "fullName": "Gita",
+      "phone": "014412345",
+      "unsure": [
+        "phone"
+      ]
+    },
+    "confirmedBy": "Sarasij, 2026-11-28: any phone number is kept, odd ones only highlighted"
+  },
+  {
+    "name": "AI clean-up: +977 phone in Devanagari digits becomes 10 digits",
+    "helper": "normalizeAiResult",
+    "input": {
+      "data": {
+        "fullName": "Sita Rai",
+        "phone": "+९७७ ९८४१२३४५६७",
+        "remarks": ""
+      },
+      "courses": []
+    },
+    "expected": {
+      "phone": "9841234567",
+      "unsure": []
+    },
+    "confirmedBy": "Sarasij, 2026-11-28: any phone number is kept, odd ones only highlighted"
   }
 ]

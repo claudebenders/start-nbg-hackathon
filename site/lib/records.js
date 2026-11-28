@@ -101,7 +101,8 @@ export function normalizePhone(input) {
   }
   if (s === "") return { value: "", valid: true };
   if (/^9\d{9}$/.test(s)) return { value: s, valid: true };
-  return { value: s, valid: false };
+  // Not a normal mobile: keep the cleaned digits (or the text as typed) and mark it unusual.
+  return { value: /^\d+$/.test(s) ? s : String(input ?? "").trim(), valid: false };
 }
 
 export function normalizeRecord(raw) {
@@ -115,7 +116,7 @@ export function normalizeRecord(raw) {
     ...r,
     sn: r.sn,
     fullName: str(r.fullName),
-    phone: phoneNorm.valid ? phoneNorm.value : str(r.phone),
+    phone: phoneNorm.value,
     address: str(r.address),
     duration: str(r.duration),
     trainingType: str(r.trainingType),
@@ -155,10 +156,6 @@ export function validateRecordInput(rec) {
   const r = rec || {};
   const errors = {};
   if (str(r.fullName) === "") errors.fullName = "Full name is required.";
-  const phone = str(r.phone);
-  if (phone !== "" && !normalizePhone(phone).valid) {
-    errors.phone = "Phone should be a 10-digit mobile number starting with 9, or left empty.";
-  }
   const email = str(r.email);
   if (email !== "" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     errors.email = "This email address looks incomplete. Fix it or clear it.";

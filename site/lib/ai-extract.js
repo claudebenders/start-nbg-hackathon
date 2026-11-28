@@ -1,6 +1,6 @@
 // AI reading, pure part: builds the request for Google Gemini and cleans up the answer.
 // No DOM, no fetch, no clock. The network part is in gemini.js.
-import { normalizePhone, normalizeDuration, matchCourseName, isEmailAddress } from "./parser.js";
+import { cleanPhone, isMobilePhone, normalizeDuration, matchCourseName, isEmailAddress } from "./parser.js";
 
 export const AI_MODELS = ["gemini-flash-latest", "gemini-flash-lite-latest"];
 export const AI_FIELDS = ["fullName", "phone", "email", "address", "duration", "trainingType", "remarks", "transcript", "unsure"];
@@ -141,8 +141,14 @@ export function normalizeAiResult(data, { courses = [] } = {}) {
   let phone = "";
   const rawPhone = clean(d.phone);
   if (rawPhone !== "") {
-    phone = normalizePhone(rawPhone);
-    if (phone === "") { unsure.add("phone"); extra.push(rawPhone); }
+    const digits = cleanPhone(rawPhone);
+    if (/^\d+$/.test(digits)) {
+      phone = digits;
+      if (!isMobilePhone(digits)) unsure.add("phone");
+    } else {
+      phone = rawPhone;
+      unsure.add("phone");
+    }
   }
 
   let email = "";

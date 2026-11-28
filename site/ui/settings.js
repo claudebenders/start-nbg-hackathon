@@ -321,7 +321,8 @@ function renderForm() {
       field("Logo", i.certLogo, "Optional. PNG, JPG or WebP. Large pictures are made smaller."),
       logoBox),
     h("div", { class: "actions" }, h("button", { type: "submit", class: "primary" }, "Save settings"), status),
-    warnings);
+    warnings,
+    h("button", { type: "submit", class: "primary save-float" }, "Save settings"));
   host.append(form.el);
   form.el.addEventListener("input", () => { status.textContent = ""; });
   loaded = serialize();

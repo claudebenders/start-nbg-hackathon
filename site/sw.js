@@ -1,7 +1,7 @@
 // Service worker: after the first visit the app opens without internet.
 // SHELL lists every file of the app. SHELL_VERSION is a fingerprint of those files, written by
 // "node tools/stamp-sw.mjs". A new fingerprint makes phones fetch the new version.
-const SHELL_VERSION = "032508b09cea";
+const SHELL_VERSION = "1ccf47b3bbc8";
 const SHELL_CACHE = "shell-" + SHELL_VERSION;
 
 const SHELL = [

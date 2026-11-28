@@ -40,10 +40,22 @@ export function toLatinDigits(text) {
   return String(text).replace(/[०-९]/g, (d) => String(d.charCodeAt(0) - 0x0966));
 }
 
+// Cleans any phone number: Latin digits, no separators, no +977 / 00977 / 977 prefix.
+export function cleanPhone(raw) {
+  let digits = toLatinDigits(raw == null ? "" : raw).replace(/\D/g, "");
+  if (digits.startsWith("00977") && digits.length === 15) digits = digits.slice(5);
+  else if (digits.startsWith("977") && digits.length === 13) digits = digits.slice(3);
+  return digits;
+}
+
+export function isMobilePhone(value) {
+  return /^9\d{9}$/.test(cleanPhone(value));
+}
+
+// Kept for callers that only want a normal mobile number.
 export function normalizePhone(raw) {
-  const digits = toLatinDigits(raw == null ? "" : raw).replace(/\D/g, "");
-  const local = digits.length === 13 && digits.startsWith("977") ? digits.slice(3) : digits;
-  return /^9[78]\d{8}$/.test(local) ? local : "";
+  const digits = cleanPhone(raw);
+  return /^9\d{9}$/.test(digits) ? digits : "";
 }
 
 const EMAIL_RE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
@@ -52,7 +64,8 @@ const EMAIL_WHOLE_RE = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
 export function isEmailAddress(text) {
   return EMAIL_WHOLE_RE.test(String(text == null ? "" : text));
 }
-const PHONE_RE = /(?<![\d+])(?:\(?\+?977\)?[ \t.-]*)?9[78](?:[ \t.-]?\d){8}(?!\d)/g;
+const PHONE_RE = /(?<![\d+])(?:\(?\+?(?:00)?977\)?[ \t.-]*)?9(?:[ \t.-]?\d){9}(?!\d)/g;
+const ANY_PHONE_RE = /(?<![\d+])(?:\(?\+?(?:00)?977\)?[ \t.-]*)?\d(?:[ \t.-]?\d){5,14}(?!\d)/g;
 const LONG_DIGITS_RE = /\d(?:[ \t.-]?\d){6,}/;
 
 const PARTICLE = "(?:[ \\t]+(?:is|chai|chahi|चाहिँ|चाहिं))?";
@@ -135,13 +148,23 @@ function findEmail(state, unsure) {
 }
 
 function findPhone(state, unsure) {
-  const found = [...state.text.matchAll(PHONE_RE)];
-  if (found.length === 0) return "";
-  const distinct = new Set(found.map((m) => normalizePhone(m[0])));
+  let found = [...state.text.matchAll(PHONE_RE)];
+  if (found.length === 0) {
+    found = [...state.text.matchAll(ANY_PHONE_RE)].filter((m) => {
+      const n = cleanPhone(m[0]).length;
+      return n >= 6 && n <= 15 && !/^\d{4}[ .-]\d{1,2}[ .-]\d{1,2}$/.test(m[0].trim());
+    });
+    if (found.length === 0) return "";
+    const first = found[0];
+    mask(state, first.index, first.index + first[0].length);
+    unsure.add("phone");
+    return cleanPhone(first[0]);
+  }
+  const distinct = new Set(found.map((m) => cleanPhone(m[0])));
   if (distinct.size > 1) unsure.add("phone");
   const first = found[0];
   mask(state, first.index, first.index + first[0].length);
-  return normalizePhone(first[0]);
+  return cleanPhone(first[0]);
 }
 
 function findCourse(state, courses, unsure) {
