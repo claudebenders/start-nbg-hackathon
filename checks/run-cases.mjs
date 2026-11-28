@@ -8,7 +8,7 @@ import { dirname, join } from "node:path";
 import { quote } from "../site/quote.js";
 import { parseRegistration, tidyChatText } from "../site/lib/parser.js";
 import { amountDue, emailDecision } from "../site/lib/payments.js";
-import { remindersFor, googleCalendarUrl, icsText, fillTemplate, whatsappUrl, smsUrl } from "../site/lib/reminders.js";
+import { remindersFor, markFollowedUp, googleCalendarUrl, icsText, fillTemplate, whatsappUrl, smsUrl } from "../site/lib/reminders.js";
 import { toCsv } from "../site/lib/csv.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -22,6 +22,7 @@ export const HELPERS = {
   amountDue: (i) => ({ value: amountDue(i.record) }),
   emailDecision: (i) => emailDecision(i.record, { today: i.today, settings: i.settings, sentLog: i.sentLog }),
   remindersFor: (i) => ({ value: remindersFor(i.record, { today: i.today, settings: i.settings }) }),
+  markFollowedUp: (i) => markFollowedUp(i.record, { today: i.today, settings: i.settings }),
   googleCalendarUrl: (i) => ({ value: googleCalendarUrl(i.reminder) }),
   icsText: (i) => ({ value: icsText(i.reminder, { uid: i.uid, stamp: i.stamp }) }),
   fillTemplate: (i) => ({ value: fillTemplate(i.template, i.values) }),

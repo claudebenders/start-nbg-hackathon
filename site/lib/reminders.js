@@ -26,21 +26,51 @@ function detailLines(record, extra) {
   return lines.concat(extra).join("\n");
 }
 
-export function remindersFor(record, { today, settings = {} } = {}) {
+function isCount(value) {
+  return Number.isInteger(value) && value >= 0;
+}
+
+function followUpsDone(record) {
+  return record && isCount(record.followUpsDone) ? record.followUpsDone : 0;
+}
+
+// True when Settings has a maximum and this person has had that many follow-ups.
+function followUpsUsedUp(record, settings) {
+  return isCount(settings.maxFollowUps) && followUpsDone(record) >= settings.maxFollowUps;
+}
+
+// The owner tapped "Followed up": count it and set the next follow-up date.
+// No next date when Settings has no follow-up days, or when this was the last allowed follow-up.
+export function markFollowedUp(record, { today, settings } = {}) {
+  if (!isDate(today)) throw new Error(`markFollowedUp needs today as YYYY-MM-DD, got: ${today}`);
+  const s = settings || {};
+  const done = followUpsDone(record) + 1;
+  const days = s.followUpDays;
+  const more = Number.isInteger(days) && days > 0 && !(isCount(s.maxFollowUps) && done >= s.maxFollowUps);
+  return { ...record, followUpsDone: done, nextFollowUp: more ? addDays(today, days) : "" };
+}
+
+export function remindersFor(record, { today, settings } = {}) {
   if (!isDate(today)) throw new Error(`remindersFor needs today as YYYY-MM-DD, got: ${today}`);
+  settings = settings || {};
   const list = [];
   if (!record) return list;
-  if (record.status === "inquired") {
+  if (record.status === "inquired" && !followUpsUsedUp(record, settings)) {
     let date = "";
     if (isDate(record.nextFollowUp)) date = record.nextFollowUp;
-    else if (Number.isInteger(settings.followUpDays) && settings.followUpDays > 0 && isDate(record.createdAt)) {
+    else if (
+      followUpsDone(record) === 0 &&
+      Number.isInteger(settings.followUpDays) &&
+      settings.followUpDays > 0 &&
+      isDate(record.createdAt)
+    ) {
       date = addDays(record.createdAt, settings.followUpDays);
     }
     if (date) {
       list.push({ kind: "follow-up", date, overdue: date < today, title: `Follow up: ${record.fullName}`, details: detailLines(record, []) });
     }
   }
-  if (record.status === "enrolled" && isDate(record.dueDate)) {
+  if ((record.status === "enrolled" || record.status === "completed") && isDate(record.dueDate)) {
     const due = amountDue(record);
     if (due !== null && due > 0) {
       list.push({

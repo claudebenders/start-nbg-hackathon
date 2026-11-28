@@ -20,6 +20,19 @@ function paymentsPositiveInt_(value) {
   return typeof value === "number" && Number.isInteger(value) && value > 0;
 }
 
+// Earliest date an email for the current due date really went out ("" if none).
+// Failed sends do not count; sends from before the due date (an older due date) do not count.
+function paymentsFirstSent_(record, sentLog) {
+  var first = "";
+  for (var i = 0; i < sentLog.length; i++) {
+    var entry = sentLog[i];
+    if (!entry || String(entry.sn) !== String(record.sn) || entry.result === "failed") continue;
+    if (!paymentsIsDate_(entry.date) || entry.date < record.dueDate) continue;
+    if (first === "" || entry.date < first) first = entry.date;
+  }
+  return first;
+}
+
 function amountDue(record) {
   if (!record || typeof record.fee !== "number" || !Number.isFinite(record.fee)) return null;
   var paidPaisa = 0;
@@ -39,7 +52,9 @@ function emailDecision(record, options) {
   var sentLog = Array.isArray(opts.sentLog) ? opts.sentLog : [];
   if (!paymentsIsDate_(today)) throw new Error("emailDecision needs today as YYYY-MM-DD, got: " + today);
   if (settings.emailsPaused === true) return { send: false, reason: "all-paused" };
-  if (!record || record.status !== "enrolled") return { send: false, reason: "not-enrolled" };
+  if (!record || (record.status !== "enrolled" && record.status !== "completed")) {
+    return { send: false, reason: "inquired" };
+  }
   if (record.emailsPaused === true) return { send: false, reason: "paused" };
   var email = typeof record.email === "string" ? record.email.trim() : "";
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { send: false, reason: "no-email" };
@@ -50,22 +65,30 @@ function emailDecision(record, options) {
   if (!paymentsIsDate_(record.dueDate)) return { send: false, reason: "no-due-date" };
   var days = paymentsDaysBetween_(record.dueDate, today);
   if (days < 0) return { send: false, reason: "not-due" };
-  var kind = "due-today";
-  var repeat = 0;
-  if (days > 0) {
-    if (!paymentsPositiveInt_(settings.emailRepeatDays) || !paymentsPositiveInt_(settings.emailMaxRepeats)) {
-      return { send: false, reason: "repeats-not-configured" };
-    }
-    if (days % settings.emailRepeatDays !== 0) return { send: false, reason: "not-due" };
-    repeat = days / settings.emailRepeatDays;
-    if (repeat > settings.emailMaxRepeats) return { send: false, reason: "max-repeats" };
-    kind = "repeat";
-  }
   for (var i = 0; i < sentLog.length; i++) {
     var entry = sentLog[i];
     if (entry && String(entry.sn) === String(record.sn) && entry.date === today && entry.result !== "failed") {
       return { send: false, reason: "already-sent-today" };
     }
+  }
+  var firstSent = paymentsFirstSent_(record, sentLog);
+  var kind;
+  var repeat = 0;
+  if (days === 0) {
+    kind = "due-today";
+  } else if (firstSent === "") {
+    // The due date passed and nothing went out yet (missed run, late sync): send now.
+    kind = "late-first";
+  } else {
+    // Repeats count from the day the first email really went out.
+    if (!paymentsPositiveInt_(settings.emailRepeatDays) || !paymentsPositiveInt_(settings.emailMaxRepeats)) {
+      return { send: false, reason: "repeats-not-configured" };
+    }
+    var sinceFirst = paymentsDaysBetween_(firstSent, today);
+    if (sinceFirst % settings.emailRepeatDays !== 0) return { send: false, reason: "not-due" };
+    repeat = sinceFirst / settings.emailRepeatDays;
+    if (repeat > settings.emailMaxRepeats) return { send: false, reason: "max-repeats" };
+    kind = "repeat";
   }
   var result = { send: true, reason: kind, kind: kind, amountDue: due };
   if (kind === "repeat") result.repeat = repeat;

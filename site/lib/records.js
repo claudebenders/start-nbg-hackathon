@@ -124,6 +124,7 @@ export function normalizeRecord(raw) {
     source: SOURCES.includes(r.source) ? r.source : "text",
     statusDates,
     lang: LANGS.includes(r.lang) ? r.lang : "both",
+    followUpsDone: nonNegInt(r.followUpsDone) ?? 0,
   };
 }
 
