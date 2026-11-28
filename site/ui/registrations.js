@@ -12,6 +12,7 @@ import {
   getRecord, putRecord, deleteRecord, exportBackup, importBackup, saveSettings,
 } from "../lib/store.js";
 import * as history from "../lib/history.js";
+import { openMessageDialog } from "./messages.js";
 
 const BOM = "﻿";
 const FIELD_LABELS = {
@@ -232,7 +233,11 @@ function render() {
         h("button", {
           type: "button", class: "secondary", "aria-label": `Record payment for SN ${r.sn}, ${r.fullName}`,
           onclick: () => openPaymentDialog(r.sn),
-        }, "Record payment"))));
+        }, "Record payment"),
+        h("button", {
+          type: "button", class: "secondary", "aria-label": `Message for SN ${r.sn}, ${r.fullName}`,
+          onclick: () => openMessageDialog(r),
+        }, "Message"))));
     el.tbody.append(tr);
     if (open) el.tbody.append(editor.row);
   }

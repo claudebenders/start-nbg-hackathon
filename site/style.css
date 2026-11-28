@@ -43,8 +43,9 @@ h2:focus { outline: none; }
 /* Header and tabs */
 .app-header { position: sticky; top: 0; z-index: 10; background: var(--paper); border-bottom: 1px solid var(--line); padding: 0.5rem 1rem 0; }
 .app-header h1 { max-width: 64rem; margin: 0 auto 0.3rem; }
-.tabs { display: grid; grid-template-columns: repeat(4, 1fr); max-width: 64rem; margin: 0 auto; }
+.tabs { display: flex; flex-wrap: wrap; max-width: 64rem; margin: 0 auto; }
 .tabs button {
+  flex: 1 1 auto; min-width: 4.5rem;
   font: inherit; font-size: 0.9rem; min-height: 48px; padding: 0.4rem 0.2rem; cursor: pointer;
   color: var(--ink); background: transparent; border: 0; border-bottom: 4px solid transparent; border-radius: 0;
 }
@@ -148,3 +149,32 @@ dialog label { display: grid; gap: 0.2rem; font-weight: 600; }
 .dialog-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 
 [hidden] { display: none !important; }
+
+/* Today, reminders, messages */
+a.button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0.5rem 1rem; font-weight: 600; border-radius: 6px; border: 1px solid var(--line); text-decoration: none; color: inherit; text-align: center; }
+a.button.primary { color: var(--paper); background: var(--accent); border-color: var(--accent); }
+a.button.secondary { color: var(--accent); background: transparent; border: 2px solid var(--accent); }
+.actions > a.button { flex: 1 1 100%; }
+@media (min-width: 40rem) { .actions > a.button { flex: 0 0 auto; } }
+.today-date { margin: 0 0 0.8rem; opacity: 0.85; }
+.today-summary { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: 0.5rem; grid-template-columns: repeat(2, 1fr); }
+@media (min-width: 30rem) { .today-summary { grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); } }
+.today-summary li { padding: 0.5rem 0.7rem; border: 1px solid var(--line); border-radius: 6px; background: var(--card); }
+.today-summary li.is-overdue { border-left: 4px solid var(--warn); }
+.today-summary .num { display: block; font-size: 1.8rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.reminder-group h3 { margin: 1rem 0 0.5rem; font-size: 1.1rem; }
+.reminder-list, .email-list { list-style: none; margin: 0; padding: 0; }
+.reminder-card { border: 1px solid var(--line); border-radius: 8px; padding: 0.7rem; margin-bottom: 0.8rem; background: var(--card); }
+.reminder-card.is-overdue { border-left: 4px solid var(--warn); }
+.reminder-card p { margin: 0.2rem 0; }
+.reminder-when .chip { margin-left: 0; }
+.overdue-note { color: var(--warn); font-weight: 700; }
+.reminder-title { margin: 0.3rem 0; font-size: 1.05rem; overflow-wrap: anywhere; }
+.reminder-meta { overflow-wrap: anywhere; opacity: 0.85; }
+.reminder-more button.link { min-height: 44px; }
+.missing-note, .gap-note { margin: 0.6rem 0; padding: 0.5rem 0.7rem; border-left: 4px solid var(--unsure); background: var(--unsure-bg); border-radius: 0 6px 6px 0; }
+.missing-note p, .gap-note p { margin: 0.2rem 0; }
+.missing-note ul { margin: 0.2rem 0; padding-left: 1.2rem; }
+pre.message-preview { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 40vh; overflow: auto; margin: 0; padding: 0.6rem; border: 1px solid var(--line); border-radius: 6px; font: inherit; }
+.msg-kind { margin: 0; max-width: none; }
+.type-messages .chip { border-color: var(--accent); color: var(--accent); }

@@ -13,7 +13,8 @@
     <h1>Registration helper</h1>
     <nav aria-label="Main">
       <div role="tablist" class="tabs">
-        <button role="tab" id="tab-capture" aria-controls="panel-capture" aria-selected="true">Capture</button>
+        <button role="tab" id="tab-today" aria-controls="panel-today" aria-selected="true">Today</button>
+        <button role="tab" id="tab-capture" aria-controls="panel-capture" aria-selected="false" tabindex="-1">Capture</button>
         <button role="tab" id="tab-registrations" aria-controls="panel-registrations" aria-selected="false" tabindex="-1">Registrations</button>
         <button role="tab" id="tab-history" aria-controls="panel-history" aria-selected="false" tabindex="-1">History <span class="tab-badge" hidden></span></button>
         <button role="tab" id="tab-settings" aria-controls="panel-settings" aria-selected="false" tabindex="-1">Settings</button>
@@ -21,7 +22,8 @@
     </nav>
   </header>
   <main id="panels">
-    <section role="tabpanel" id="panel-capture" aria-labelledby="tab-capture"></section>
+    <section role="tabpanel" id="panel-today" aria-labelledby="tab-today"></section>
+    <section role="tabpanel" id="panel-capture" aria-labelledby="tab-capture" hidden></section>
     <section role="tabpanel" id="panel-registrations" aria-labelledby="tab-registrations" hidden></section>
     <section role="tabpanel" id="panel-history" aria-labelledby="tab-history" hidden></section>
     <section role="tabpanel" id="panel-settings" aria-labelledby="tab-settings" hidden></section>

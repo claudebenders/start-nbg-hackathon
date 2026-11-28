@@ -6,7 +6,7 @@ export const STATUSES = ["inquired", "enrolled", "completed"];
 export const SOURCES = ["text", "screenshot", "voice"];
 export const LANGS = ["en", "ne", "both"];
 export const BACKUP_VERSION = 1;
-export const HISTORY_TYPES = ["emails", "calendar", "records", "system"];
+export const HISTORY_TYPES = ["emails", "calendar", "records", "system", "messages"];
 
 const str = (v) => (v === undefined || v === null ? "" : String(v).trim());
 const nonNegNumber = (v) => {

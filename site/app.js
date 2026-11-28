@@ -2,6 +2,7 @@
 import { openStore } from "./lib/store.js";
 import { reloadRecords, reloadSettings } from "./ui/state.js";
 import { initTabs, registerScreen } from "./ui/tabs.js";
+import { initToday, onShow as showToday } from "./ui/today.js";
 import { initCapture, onShow as showCapture, hasUnsavedReview } from "./ui/capture.js";
 import { initRegistrations, onShow as showRegistrations, hasOpenEditorChanges } from "./ui/registrations.js";
 import { initHistoryView, onShow as showHistory, refreshBadge } from "./ui/history-view.js";
@@ -22,11 +23,13 @@ async function boot() {
     return;
   }
 
+  initToday(byId("panel-today"));
   initCapture(byId("panel-capture"));
   initRegistrations(byId("panel-registrations"));
   initHistoryView(byId("panel-history"), document.querySelector("#tab-history .tab-badge"));
   initSettings(byId("panel-settings"));
 
+  registerScreen("today", showToday);
   registerScreen("capture", showCapture);
   registerScreen("registrations", showRegistrations);
   registerScreen("history", showHistory);

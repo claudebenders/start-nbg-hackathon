@@ -1,7 +1,7 @@
 // Tab bar and hash router.
 import { on } from "./state.js";
 
-export const TABS = ["capture", "registrations", "history", "settings"];
+export const TABS = ["today", "capture", "registrations", "history", "settings"];
 const screens = {};
 let current = null;
 let beforeLeaveFn = () => true;
@@ -13,7 +13,7 @@ export function registerScreen(tab, onShow) {
 
 function tabFromHash() {
   const t = location.hash.replace(/^#/, "");
-  return TABS.includes(t) ? t : "capture";
+  return TABS.includes(t) ? t : "today";
 }
 
 function show(tab, focusHeading) {

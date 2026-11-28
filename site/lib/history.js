@@ -13,6 +13,12 @@ export const ACTION_LABELS = {
   "backup.made": "Backup downloaded",
   "backup.restored": "Backup restored",
   "settings.saved": "Settings saved",
+  "calendar.google": "Opened in Google Calendar",
+  "calendar.ics": "Calendar file downloaded",
+  "message.copied": "Message copied",
+  "message.whatsapp": "WhatsApp opened",
+  "message.sms": "SMS opened",
+  "followUp.done": "Followed up",
 };
 
 export function describe(entry) {

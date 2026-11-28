@@ -4,7 +4,7 @@ import { state, on, emit } from "./state.js";
 import * as history from "../lib/history.js";
 import { getAllHistory } from "../lib/store.js";
 
-const TYPE_LABELS = { records: "Records", system: "System", emails: "Email", calendar: "Calendar" };
+const TYPE_LABELS = { records: "Records", system: "System", emails: "Email", calendar: "Calendar", messages: "Message" };
 
 let badge = null;
 let tabButton = null;
@@ -33,7 +33,8 @@ export function initHistoryView(panel, tabBadgeEl) {
     h("option", { value: "emails" }, "Emails"),
     h("option", { value: "calendar" }, "Calendar"),
     h("option", { value: "records" }, "Records"),
-    h("option", { value: "system" }, "System"));
+    h("option", { value: "system" }, "System"),
+    h("option", { value: "messages" }, "Messages"));
   personSelect = h("select", { id: "hist-person" }, h("option", { value: "" }, "Everyone"));
   listEl = h("ol", { class: "history-list" });
   emptyEl = h("p", { class: "empty", hidden: true });
