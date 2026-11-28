@@ -3,6 +3,7 @@ import { addHistoryEntry, getAllHistory, getMeta, setMeta } from "./store.js";
 import { HISTORY_TYPES } from "./records.js";
 
 export const ACTION_LABELS = {
+  "certificate.prepared": "Certificate prepared",
   "record.created": "Registration created",
   "record.edited": "Registration edited",
   "record.statusChanged": "Status changed",

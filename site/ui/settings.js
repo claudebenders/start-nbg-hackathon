@@ -2,6 +2,7 @@
 import { h, clear, toast, formatDateTime } from "./dom.js";
 import { state, on, reloadSettings } from "./state.js";
 import { normalizeSettings } from "../lib/records.js";
+import { CERTIFICATE_PLACEHOLDERS, checkNumberFormat, isLogoDataUrl } from "../lib/certificate.js";
 import { saveSettings } from "../lib/store.js";
 import * as history from "../lib/history.js";
 import { checkScriptUrl } from "../lib/sync.js";
@@ -32,6 +33,7 @@ let form = null;       // element refs for the current render
 let loaded = "";       // serialized values when the form was last rendered
 let placeholders = DEFAULT_PLACEHOLDERS;
 let uid = 0;
+let pendingLogo = "";   // logo picked or kept, saved with the form
 let stopStatus = null;  // stops the sync status line of the previous render
 
 export function isDirty() {
@@ -118,6 +120,7 @@ function renderForm() {
   clear(host);
   uid = 0;
   form = { courseRows: [], inputs: {} };
+  pendingLogo = s.certificate.logo || "";
   const courseList = h("div", { class: "course-list" });
   const courseEmpty = h("p", { class: "hint" }, "No courses yet. Add each course you teach.");
   form.courseList = courseList;
@@ -176,8 +179,34 @@ function renderForm() {
   i.emailMaxRepeats = numInput("emailMaxRepeats", s.emailMaxRepeats, 0);
   i.paymentInstructions = area("paymentInstructions", s.paymentInstructions, 4);
   i.certTitle = textInput("certTitle", s.certificate.title);
-  i.certBody = area("certBody", s.certificate.body, 4);
+  i.certBody = area("certBody", s.certificate.body, 6);
   i.certFooter = area("certFooter", s.certificate.footer, 3);
+  i.certNumber = textInput("certNumber", s.certificate.numberFormat);
+  i.certNumber.setAttribute("dir", "ltr");
+  i.certLogo = h("input", { type: "file", id: fid("certLogo"), accept: "image/png,image/jpeg,image/webp" });
+  const logoBox = h("div", { class: "logo-box" });
+  const drawLogoBox = () => {
+    clear(logoBox);
+    if (pendingLogo) {
+      logoBox.append(
+        h("img", { src: pendingLogo, alt: "Current logo", class: "logo-preview" }),
+        h("button", { type: "button", class: "secondary", onclick: () => { pendingLogo = ""; i.certLogo.value = ""; drawLogoBox(); } }, "Remove logo"));
+    } else {
+      logoBox.append(h("p", { class: "hint" }, "No logo."));
+    }
+  };
+  drawLogoBox();
+  i.certLogo.addEventListener("change", async () => {
+    showError(i.certLogo, "");
+    const file = i.certLogo.files && i.certLogo.files[0];
+    if (!file) return;
+    try {
+      pendingLogo = await readLogo(file);
+    } catch (err) {
+      showError(i.certLogo, err.message);
+    }
+    drawLogoBox();
+  });
 
   const tplFieldsets = [];
   form.templates = {};
@@ -251,14 +280,37 @@ function renderForm() {
         h("p", {}, "You can use these words in curly brackets. The app replaces them with the person's details:"), dl),
       tplFieldsets),
     h("fieldset", {}, h("legend", {}, "Certificate"),
-      field("Title", i.certTitle, "Used for the completion certificate."),
-      field("Main text", i.certBody),
-      field("Footer", i.certFooter)),
+      h("p", { class: "hint" }, "The completion certificate needs a title and a main text. Until both are filled in, the certificate page says what is missing."),
+      field("Title", i.certTitle, "Required. Printed at the top of each certificate."),
+      field("Main text", i.certBody, "Required. Printed under the trainee's name."),
+      h("div", { class: "help-box" },
+        h("p", {}, "In the title, main text and footer you can use these words in curly brackets:"),
+        h("dl", {}, CERTIFICATE_PLACEHOLDERS.map(([n, d]) => [h("dt", {}, `{${n}}`), h("dd", {}, d)]))),
+      field("Footer", i.certFooter, "Optional. Printed at the bottom of each certificate."),
+      field("Certificate number format", i.certNumber, "Optional. Leave it empty to use the SN. You can use {sn}, {sn:4} (the SN with at least 4 digits) and {year} (the year of completion)."),
+      field("Logo", i.certLogo, "Optional. PNG, JPG or WebP. Large pictures are made smaller."),
+      logoBox),
     h("div", { class: "actions" }, h("button", { type: "submit", class: "primary" }, "Save settings"), status),
     warnings);
   host.append(form.el);
   form.el.addEventListener("input", () => { status.textContent = ""; });
   loaded = serialize();
+}
+
+async function readLogo(file) {
+  if (!/^image\/(png|jpeg|webp)$/.test(file.type)) throw new Error("Pick a PNG, JPG or WebP picture.");
+  let bitmap;
+  try { bitmap = await createImageBitmap(file); } catch (_) { throw new Error("This picture could not be opened. Try another file."); }
+  const scale = Math.min(1, 800 / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+  canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  if (bitmap.close) bitmap.close();
+  let url = canvas.toDataURL(file.type === "image/jpeg" ? "image/jpeg" : "image/png", 0.9);
+  if (!isLogoDataUrl(url)) url = canvas.toDataURL("image/jpeg", 0.85);
+  if (!isLogoDataUrl(url)) throw new Error("This picture is too large. Pick a smaller one.");
+  return url;
 }
 
 function raw() {
@@ -272,7 +324,7 @@ function raw() {
     paymentInstructions: i.paymentInstructions.value,
     emailsPaused: i.emailsPaused.checked, scriptUrl: i.scriptUrl.value, scriptSecret: i.scriptSecret.value, ownerCopy: i.ownerCopy.value,
     templates: Object.fromEntries(Object.entries(form.templates).map(([k, t]) => [k, { en: t.en.value, ne: t.ne.value }])),
-    certificate: { title: i.certTitle.value, body: i.certBody.value, footer: i.certFooter.value },
+    certificate: { title: i.certTitle.value, body: i.certBody.value, footer: i.certFooter.value, numberFormat: i.certNumber.value, logo: pendingLogo },
   };
 }
 
@@ -331,6 +383,8 @@ async function save() {
     if (res.error) problems.push([i[key], res.error]);
     else ints[key] = res.value;
   }
+  const nf = checkNumberFormat(i.certNumber.value);
+  if (!nf.ok) problems.push([i.certNumber, nf.problem]);
   const link = i.scriptUrl.value.trim();
   const key = i.scriptSecret.value.trim();
   const linkCheck = checkScriptUrl(link);

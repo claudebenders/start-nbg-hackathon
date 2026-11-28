@@ -1,15 +1,18 @@
 {
-  "name": "anti-slop-starter",
+  "name": "registration-helper",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Starter kit: a tiny business helper with checks, a Claude Code hook and a pipeline that only deploys when the checks pass.",
+  "description": "Registration, reminder and certificate helper for a small training business. Plain HTML and JavaScript, with checks that must pass before it goes live.",
   "scripts": {
     "check": "node checks/all.mjs",
     "cases": "node checks/run-cases.mjs",
     "scan": "node checks/slop-scan.mjs",
     "self-test": "node checks/self-test.mjs",
-    "goalposts": "node checks/goalposts.mjs"
+    "goalposts": "node checks/goalposts.mjs",
+    "serve": "node tools/serve.mjs",
+    "stamp": "node tools/stamp-sw.mjs",
+    "smoke": "node tools/smoke.mjs"
   },
   "license": "MIT"
 }

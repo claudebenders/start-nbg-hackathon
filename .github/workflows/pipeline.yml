@@ -35,6 +35,8 @@ jobs:
         run: |
           node --version
           node checks/all.mjs
+      - name: Is the service worker up to date?
+        run: node tools/stamp-sw.mjs --check
 
   site:
     name: Is the site switched on?

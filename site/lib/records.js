@@ -1,6 +1,7 @@
 // Pure rules for registrations, settings and backups.
 // No browser globals. "Today" is always passed in as YYYY-MM-DD.
 import { amountDue } from "./payments.js";
+import { isLogoDataUrl } from "./certificate.js";
 
 export const STATUSES = ["inquired", "enrolled", "completed"];
 export const SOURCES = ["text", "screenshot", "voice"];
@@ -33,7 +34,7 @@ export function emptySettings() {
     ownerCopy: "",
     paymentInstructions: "",
     templates: { followUp: pair(), payment: pair(), emailSubject: pair(), emailBody: pair() },
-    certificate: { title: "", body: "", footer: "" },
+    certificate: { title: "", body: "", footer: "", logo: "", numberFormat: "" },
     script: { url: "", secret: "" },
     lastBackup: "",
   };
@@ -74,6 +75,8 @@ export function normalizeSettings(raw) {
     title: c.title == null ? "" : String(c.title),
     body: c.body == null ? "" : String(c.body),
     footer: c.footer == null ? "" : String(c.footer),
+    logo: isLogoDataUrl(c.logo) ? c.logo : "",
+    numberFormat: c.numberFormat == null ? "" : String(c.numberFormat),
   };
   const s = isObject(src.script) ? src.script : {};
   out.script = {

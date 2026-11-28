@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#1f5c4a">
   <title>Registration helper</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon-180.png">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -21,6 +24,10 @@
       </div>
     </nav>
   </header>
+  <div id="update-banner" class="banner" role="status" hidden>
+    <p>A new version of the app is ready.</p>
+    <button type="button" id="update-reload" class="primary">Reload now</button>
+  </div>
   <main id="panels">
     <section role="tabpanel" id="panel-today" aria-labelledby="tab-today"></section>
     <section role="tabpanel" id="panel-capture" aria-labelledby="tab-capture" hidden></section>

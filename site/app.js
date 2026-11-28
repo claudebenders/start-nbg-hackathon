@@ -12,6 +12,7 @@ import { initSettings, onShow as showSettings, isDirty as isSettingsDirty } from
 import { initSync } from "./ui/sync-runner.js";
 
 const byId = (id) => document.getElementById(id);
+let updating = false;
 
 async function boot() {
   try {
@@ -59,11 +60,45 @@ async function boot() {
   consumeSharedImages((id) => { location.hash = "capture"; openCaptureSource(id); }).catch((e) => console.error(e));
 
   window.addEventListener("beforeunload", (e) => {
+    if (updating) return;
     if (isSettingsDirty() || hasUnsavedReview() || hasOpenEditorChanges()) {
       e.preventDefault();
       e.returnValue = "";
     }
   });
+
+  startOfflineSupport();
+}
+
+// Offline support: the service worker keeps a copy of the app. A new version waits until she taps "Reload now".
+function startOfflineSupport() {
+  if (!("serviceWorker" in navigator)) return;
+  const banner = byId("update-banner");
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (updating) location.reload();
+  });
+  const offer = (worker) => {
+    banner.hidden = false;
+    byId("update-reload").onclick = () => {
+      const dirty = isSettingsDirty() || hasUnsavedReview() || hasOpenEditorChanges();
+      if (dirty && !confirm("You have unsaved changes. Reload now and lose them?")) return;
+      updating = true;
+      worker.postMessage({ type: "SKIP_WAITING" });
+    };
+  };
+  navigator.serviceWorker.register("sw.js").then((reg) => {
+    if (reg.waiting && navigator.serviceWorker.controller) offer(reg.waiting);
+    reg.addEventListener("updatefound", () => {
+      const worker = reg.installing;
+      if (!worker) return;
+      worker.addEventListener("statechange", () => {
+        if (worker.state === "installed" && navigator.serviceWorker.controller) offer(worker);
+      });
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") reg.update().catch(() => {});
+    });
+  }).catch((e) => console.warn("Offline support could not start:", e && e.message ? e.message : e));
 }
 
 boot();

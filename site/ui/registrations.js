@@ -3,6 +3,7 @@ import { h, clear, localToday, nowIso, formatNpr, toast, downloadText } from "./
 import { state, on, emit, reloadRecords, reloadSettings } from "./state.js";
 import { renderRecordForm } from "./record-form.js";
 import { amountDue } from "../lib/payments.js";
+import { certificateSettingsProblems } from "../lib/certificate.js";
 import { toCsv } from "../lib/csv.js";
 import {
   filterRecords, applyStatusChange, addPayment, removePayment, totalPaid,
@@ -70,10 +71,11 @@ export function initRegistrations(panel) {
   el.file.addEventListener("change", onRestoreFile);
   el.exportBtn = h("button", { type: "button", class: "secondary", onclick: exportCsv }, "Export CSV");
   el.backupBtn = h("button", { type: "button", class: "secondary", onclick: downloadBackup }, "Download backup");
+  el.certBtn = h("button", { type: "button", class: "secondary", onclick: openCertificateDialog }, "Prepare certificates");
   el.restoreBtn = h("button", { type: "button", class: "secondary", onclick: () => el.file.click() }, "Restore from backup");
   el.restoreError = h("p", { class: "error", role: "alert", hidden: true });
   el.hint = h("p", { class: "hint" }, "Export and backup always include every registration, not only the ones shown.");
-  el.actions = h("div", { class: "actions" }, el.exportBtn, el.backupBtn, el.restoreBtn, el.file);
+  el.actions = h("div", { class: "actions" }, el.exportBtn, el.backupBtn, el.certBtn, el.restoreBtn, el.file);
 
   el.tbody = h("tbody");
   el.table = h("table", { class: "reg-table" },
@@ -183,6 +185,7 @@ function render() {
   el.toolbar.hidden = !hasAny;
   el.exportBtn.hidden = !hasAny;
   el.backupBtn.hidden = !hasAny;
+  el.certBtn.hidden = !state.records.some((r) => r.status === "completed");
   el.hint.hidden = !hasAny;
   el.count.hidden = !hasAny;
 
@@ -279,6 +282,7 @@ function buildEditor() {
   editor.record = rec;
   const sn = rec.sn;
   const extra = [
+    ...(rec.status === "completed" ? [h("button", { type: "button", class: "secondary", onclick: () => openCertificates([sn]) }, "Prepare certificate")] : []),
     h("button", { type: "button", class: "secondary", onclick: () => openPaymentDialog(sn) }, "Record payment"),
     h("button", { type: "button", class: "danger", onclick: () => deleteRegistration(sn) }, "Delete registration"),
   ];
@@ -430,6 +434,75 @@ async function onPaymentSubmit(e) {
   } finally {
     d.save.disabled = false;
   }
+}
+
+// ---------- certificates ----------
+
+function openCertificates(sns) {
+  if (hasOpenEditorChanges()) { toast("Save or cancel your changes first, then prepare the certificate."); return; }
+  location.href = "certificate.html?sn=" + sns.join(",");
+}
+
+let certDialog = null;
+
+function openCertificateDialog() {
+  if (!certDialog) {
+    certDialog = { form: h("form", { method: "dialog", novalidate: true }) };
+    certDialog.el = h("dialog", { id: "certificate-dialog" }, certDialog.form);
+    document.body.append(certDialog.el);
+  }
+  const d = certDialog;
+  const form = d.form;
+  clear(form);
+  const close = () => d.el.close();
+  const problems = certificateSettingsProblems(state.settings);
+  form.append(h("h3", {}, "Prepare certificates"));
+  if (problems.length) {
+    form.append(
+      h("p", {}, "Before the first certificate, fill in these settings:"),
+      h("ul", {}, problems.map((p) => h("li", {}, p))),
+      h("div", { class: "dialog-actions" },
+        h("button", { type: "button", onclick: close }, "Cancel"),
+        h("button", { type: "button", class: "primary", id: "cert-open-settings", onclick: () => { close(); emit("navigate", { tab: "settings" }); } }, "Open Settings")));
+    d.el.showModal();
+    form.querySelector("#cert-open-settings").focus();
+    return;
+  }
+  const done = state.records
+    .filter((r) => r.status === "completed")
+    .sort((a, b) => {
+      const da = (a.statusDates && a.statusDates.completed) || "";
+      const db = (b.statusDates && b.statusDates.completed) || "";
+      if (da !== db) return da < db ? 1 : -1;
+      return b.sn - a.sn;
+    });
+  const all = h("input", { type: "checkbox", id: "cert-select-all" });
+  const boxes = done.map((r) => h("input", { type: "checkbox", value: String(r.sn) }));
+  const list = h("fieldset", { id: "cert-list" }, h("legend", {}, "Completed trainees"));
+  done.forEach((r, n) => {
+    const when = (r.statusDates && r.statusDates.completed) || "date unknown";
+    list.append(h("label", { class: "check" }, boxes[n],
+      ` SN ${r.sn}, ${r.fullName}, ${r.trainingType || "no training type"}, completed on ${when}`));
+  });
+  const err = h("p", { class: "error", role: "alert", hidden: true });
+  all.addEventListener("change", () => { boxes.forEach((b) => { b.checked = all.checked; }); });
+  boxes.forEach((b) => b.addEventListener("change", () => { all.checked = boxes.every((x) => x.checked); }));
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    const sns = boxes.filter((b) => b.checked).map((b) => Number(b.value));
+    if (!sns.length) { err.textContent = "Tick at least one trainee."; err.hidden = false; return; }
+    close();
+    openCertificates(sns);
+  };
+  form.append(
+    h("p", { class: "hint" }, "Tick the completed trainees. Each certificate is printed on its own A4 page."),
+    h("label", { class: "check" }, all, " Select all"),
+    list, err,
+    h("div", { class: "dialog-actions" },
+      h("button", { type: "button", onclick: close }, "Cancel"),
+      h("button", { type: "submit", class: "primary" }, "Open certificates")));
+  d.el.showModal();
+  all.focus();
 }
 
 // ---------- export, backup, restore ----------
