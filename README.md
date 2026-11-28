@@ -10,7 +10,9 @@ prints completion certificates, and sends payment-reminder emails from her own G
 Registrations and settings stay in the browser on her phone (IndexedDB). They are not sent to a
 server. A backup file can be downloaded and restored from the Registrations tab. The one
 exception is the small payment list that the email sender needs; it goes only to her own Google
-account, once she sets that up (see `apps-script/SETUP.md`).
+account, once she sets that up (see `apps-script/SETUP.md`). Text and screenshots read with AI go
+to Google Gemini only if she saves a Gemini key in Settings. The key stays on the phone and is
+left out of backups.
 
 ## Run it on your computer
 
@@ -60,8 +62,11 @@ needs a `REVIEW.md` from `/pre-pr-review`.
 
 ## What it does not do
 
-- It uses no AI model. The parser follows rules, and she always reviews the form before saving.
-- Reading a screenshot depends on how clear the screenshot is.
+- The AI is optional. With a Google Gemini key in Settings, messages and screenshots are read by
+  Gemini (they are sent to Google; on the free tier Google may use them to improve its services).
+  Without a key, offline, or if Gemini fails, the built-in rules read the message and the form
+  says so. The AI can make mistakes, so she always reviews the form before saving.
+- Without AI, reading a screenshot depends on how clear the screenshot is.
 - Certificates use only the wording she writes in Settings.
 
 ## Licence

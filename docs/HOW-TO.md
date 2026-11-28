@@ -17,11 +17,12 @@ Open **Settings** and fill in:
 - **How to pay**: your bank, eSewa or Khalti details, exactly as people should see them.
 - **Message wording**: your follow-up and payment messages in English and Nepali. Words in curly brackets, like {name}, are filled in for each person.
 - **Certificate**: the title and the main text (both needed), and if you like a footer, a number format and your logo.
+- **AI reading (Google Gemini)**: paste a Gemini key and tap **Test key**. With a key, the app reads messages and screenshots with AI. They are sent to Google Gemini, and on Google's free tier Google may use them to improve its services. Without a key the app reads messages with built-in rules instead. The key stays on this phone and is not in backups.
 Tap **Save settings**. Where something is missing, the app tells you which setting to fill in.
 
 ## 3. Capture a registration
 1. Open **Capture**. Paste the chat message or type your call notes. Or tap **Read a screenshot** and pick the chat screenshots, or tap **Speak the details**.
-2. Tap **Read details**. The form is filled in for you.
+2. Tap **Read details**. The form is filled in for you. A line above the form says "Read with AI (Gemini)" or "Read without AI" and why (for example no key, no internet). The AI can make mistakes.
 3. Check every field. Yellow fields are the ones the helper was not sure about. The full name is required.
 4. Tap **Save registration**. It gets the next SN.
 
@@ -69,11 +70,12 @@ Your registrations are only on this phone. Once a week, tap **Download backup** 
 - **How to pay**: बैंक, eSewa वा Khalti को विवरण, मानिसहरूले जस्तो देख्नुपर्ने हो त्यस्तै।
 - **Message wording**: फलो-अप र भुक्तानीका सन्देश अङ्ग्रेजी र नेपालीमा। {name} जस्ता कोष्ठभित्रका शब्दमा हरेक व्यक्तिको विवरण आफैँ भरिन्छ।
 - **Certificate**: शीर्षक र मुख्य पाठ (दुवै चाहिन्छ), र चाहे फुटर, नम्बरको ढाँचा र तपाईंको लोगो।
+- **AI reading (Google Gemini)**: Gemini को key टाँसेर **Test key** थिच्नुहोस्। key भएमा एपले सन्देश र स्क्रिनसट AI ले पढ्छ। ती Google Gemini मा पठाइन्छन्, र Google को निःशुल्क सेवामा Google ले तिनलाई आफ्नो सेवा सुधार्न प्रयोग गर्न सक्छ। key नभएमा एपले आफ्नै नियमले पढ्छ। key यही फोनमा मात्र रहन्छ, ब्याकअपमा जाँदैन।
 **Save settings** थिच्नुहोस्। केही नपुगेमा एपले कुन सेटिङ भर्ने भनेर बताउँछ।
 
 ## ३. रजिस्ट्रेसन लिनुहोस्
 1. **Capture** खोल्नुहोस्। च्याटको सन्देश टाँस्नुहोस् वा फोन कलको टिपोट लेख्नुहोस्। वा **Read a screenshot** थिचेर च्याटका स्क्रिनसट छान्नुहोस्, वा **Speak the details** थिच्नुहोस्।
-2. **Read details** थिच्नुहोस्। फारम आफैँ भरिन्छ।
+2. **Read details** थिच्नुहोस्। फारम आफैँ भरिन्छ। फारमको माथि "Read with AI" वा "Read without AI" लेखिन्छ, र किन (जस्तै key छैन, इन्टरनेट छैन) भनेर बताइन्छ। AI ले गल्ती गर्न सक्छ।
 3. हरेक खाना जाँच्नुहोस्। पहेँलो खानामा सहायक पक्का थिएन। पूरा नाम अनिवार्य छ।
 4. **Save registration** थिच्नुहोस्। यसले अर्को SN पाउँछ।
 

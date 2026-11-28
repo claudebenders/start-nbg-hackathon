@@ -47,6 +47,11 @@ export function normalizePhone(raw) {
 }
 
 const EMAIL_RE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
+const EMAIL_WHOLE_RE = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
+
+export function isEmailAddress(text) {
+  return EMAIL_WHOLE_RE.test(String(text == null ? "" : text));
+}
 const PHONE_RE = /(?<![\d+])(?:\(?\+?977\)?[ \t.-]*)?9[78](?:[ \t.-]?\d){8}(?!\d)/g;
 const LONG_DIGITS_RE = /\d(?:[ \t.-]?\d){6,}/;
 
@@ -166,9 +171,9 @@ function findCourse(state, courses, unsure) {
   return hits[0].course.name.trim();
 }
 
-function findDuration(state, unsure) {
+function scanDurations(text) {
   const found = [];
-  for (const m of state.text.matchAll(DURATION_RE)) {
+  for (const m of text.matchAll(DURATION_RE)) {
     const unit = UNIT_OF[m[3].toLowerCase()];
     const numText = m[2].toLowerCase();
     const n = /^\d+$/.test(numText) ? Number(numText) : NUMBER_WORDS[numText];
@@ -183,6 +188,25 @@ function findDuration(state, unsure) {
     }
     found.push({ value, start: m.index, end: m.index + m[0].length });
   }
+  return found;
+}
+
+// The canonical duration ("3 months", "2-3 weeks") for a short piece of text, or "" if the
+// duration rules cannot read it. Same rules parseRegistration uses.
+export function normalizeDuration(text) {
+  const source = toLatinDigits(String(text == null ? "" : text).normalize("NFC")).replace(/\r\n?/g, "\n").replace(/[  ]/g, " ");
+  const found = scanDurations(source);
+  return found.length > 0 ? found[0].value : "";
+}
+
+// The course (by name) that the course matcher finds in a short piece of text, or "".
+export function matchCourseName(text, courses) {
+  const state = { text: toLatinDigits(String(text == null ? "" : text).normalize("NFC")) };
+  return findCourse(state, courses, new Set());
+}
+
+function findDuration(state, unsure) {
+  const found = scanDurations(state.text);
   if (found.length === 0) return "";
   if (new Set(found.map((f) => f.value)).size > 1) unsure.add("duration");
   mask(state, found[0].start, found[0].end);

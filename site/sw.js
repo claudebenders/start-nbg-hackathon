@@ -1,7 +1,7 @@
 // Service worker: after the first visit the app opens without internet.
 // SHELL lists every file of the app. SHELL_VERSION is a fingerprint of those files, written by
 // "node tools/stamp-sw.mjs". A new fingerprint makes phones fetch the new version.
-const SHELL_VERSION = "81fe3859d704";
+const SHELL_VERSION = "032508b09cea";
 const SHELL_CACHE = "shell-" + SHELL_VERSION;
 
 const SHELL = [
@@ -18,8 +18,10 @@ const SHELL = [
   "icons/icon-maskable-512.png",
   "icons/apple-touch-icon-180.png",
   "lib/agenda.js",
+  "lib/ai-extract.js",
   "lib/certificate.js",
   "lib/csv.js",
+  "lib/gemini.js",
   "lib/history.js",
   "lib/parser.js",
   "lib/payments.js",
@@ -78,6 +80,8 @@ self.addEventListener("message", (event) => {
 self.addEventListener("fetch", (event) => {
   const request = event.request;
   const url = new URL(request.url);
+  // The AI service (Google Gemini) always goes straight to the network and is never cached.
+  if (url.hostname === "generativelanguage.googleapis.com") return;
   if (request.method === "POST" && url.origin === self.location.origin && url.pathname.endsWith("/share-target")) {
     event.respondWith(receiveShared(request));
     return;

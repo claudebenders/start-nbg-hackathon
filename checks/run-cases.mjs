@@ -12,6 +12,7 @@ import { toCsv } from "../site/lib/csv.js";
 import { buildSyncPayload, fingerprint, checkScriptUrl, parseScriptReply, logToHistory, maxLogId, syncStatus } from "../site/lib/sync.js";
 import { countUnread } from "../site/lib/history.js";
 import { groupReminders, summarizeReminders, reminderGaps, followUpResult, messageValues, buildMessage, defaultMessageKind, messageLabel, emailsSentToday, icsStamp, reminderUid } from "../site/lib/agenda.js";
+import { geminiRequestSummary, parseGeminiResponse, classifyHttpError, normalizeAiResult } from "../site/lib/ai-extract.js";
 import { checkNumberFormat, certificateNumber, formatLongDate, certificateSettingsProblems, buildCertificate, isLogoDataUrl } from "../site/lib/certificate.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -59,6 +60,10 @@ export const HELPERS = {
   certificateSettingsProblems: (i) => ({ value: certificateSettingsProblems(i.settings) }),
   buildCertificate: (i) => buildCertificate(i.record, i.settings),
   isLogoDataUrl: (i) => ({ value: isLogoDataUrl(i.value) }),
+  geminiRequestSummary: (i) => geminiRequestSummary(i),
+  parseGeminiResponse: (i) => parseGeminiResponse(i),
+  classifyHttpError: (i) => ({ value: classifyHttpError(i.status, i.body) }),
+  normalizeAiResult: (i) => normalizeAiResult(i.data, { courses: i.courses }),
 };
 
 const has = (object, key) => Object.prototype.hasOwnProperty.call(object, key);

@@ -8,6 +8,7 @@ import * as history from "../lib/history.js";
 import { checkScriptUrl } from "../lib/sync.js";
 import { testConnection } from "./sync-runner.js";
 import { mountSyncStatus } from "./sync-status.js";
+import { testKey, aiReasonText } from "../lib/gemini.js";
 
 const DEFAULT_PLACEHOLDERS = [
   ["name", "full name"],
@@ -170,6 +171,7 @@ function renderForm() {
   i.emailsPaused = h("input", { type: "checkbox", id: "settings-emailsPaused", checked: s.emailsPaused === true });
   i.scriptUrl = h("input", { type: "url", id: "settings-script-url", value: s.script.url, autocomplete: "off", spellcheck: "false", inputmode: "url" });
   i.scriptSecret = h("input", { type: "password", id: "settings-script-secret", value: s.script.secret, autocomplete: "off", spellcheck: "false" });
+  i.aiKey = h("input", { type: "password", id: "settings-ai-key", value: s.ai.key, autocomplete: "off", spellcheck: "false" });
   i.ownerCopy = h("select", { id: "settings-ownerCopy" },
     [["", "Not chosen"], ["none", "No copy"], ["bcc", "A copy of every email (BCC)"], ["summary", "One summary email after each daily run"]]
       .map(([v, l]) => h("option", { value: v, selected: v === s.ownerCopy }, l)));
@@ -246,6 +248,33 @@ function renderForm() {
     }
     testBtn.disabled = false;
   } }, "Test connection");
+  const aiToggle = h("button", { type: "button", class: "secondary", "aria-pressed": "false", "aria-controls": i.aiKey.id, onclick: () => {
+    const show = i.aiKey.type === "password";
+    i.aiKey.type = show ? "text" : "password";
+    aiToggle.textContent = show ? "Hide" : "Show";
+    aiToggle.setAttribute("aria-pressed", show ? "true" : "false");
+  } }, "Show");
+  const aiResult = h("p", { class: "hint", id: "settings-ai-test", role: "status" });
+  const aiTestBtn = h("button", { type: "button", class: "secondary", onclick: async () => {
+    aiTestBtn.disabled = true;
+    aiResult.textContent = "Testing…";
+    try {
+      const res = await testKey(i.aiKey.value);
+      aiResult.textContent = res.ok
+        ? "OK. Google accepted this key." + (isDirty() ? " Save settings to use it." : "")
+        : `Not working: ${aiReasonText(res.reason)}.`;
+    } catch (err) {
+      console.error(err);
+      aiResult.textContent = "The test could not be run.";
+    }
+    aiTestBtn.disabled = false;
+  } }, "Test key");
+  const aiFieldset = h("fieldset", {}, h("legend", {}, "AI reading (Google Gemini)"),
+    h("p", { class: "hint" }, "Messages and screenshots you read with AI are sent to Google Gemini. On Google's free tier, Google may use them to improve its services. Without a key, the app reads messages with built-in rules instead."),
+    field("Gemini key", i.aiKey, "The key stays on this device. It is left out of backups."),
+    h("div", { class: "actions" }, aiToggle, aiTestBtn),
+    aiResult);
+
   const scriptFieldset = h("fieldset", {}, h("legend", {}, "Email script"),
     h("p", { class: "hint" }, "Payment emails are sent by a small script in your own Google account. The setup guide (apps-script/SETUP.md) takes about 10 minutes."),
     field("Script link", i.scriptUrl, "The Web app URL from the setup guide, step 6. It ends in /exec."),
@@ -272,6 +301,7 @@ function renderForm() {
         h("p", { class: "hint" }, "While this is ticked, the email script sends no payment emails. It takes effect at the next sync.")),
       field("Days between repeat emails", i.emailRepeatDays),
       field("Number of repeat emails", i.emailMaxRepeats)),
+    aiFieldset,
     scriptFieldset,
     h("fieldset", {}, h("legend", {}, "How to pay"),
       field("Payment instructions", i.paymentInstructions, "Bank account, eSewa or Khalti details, exactly as you want people to see them.")),
@@ -322,7 +352,7 @@ function raw() {
     followUpDays: i.followUpDays.value, maxFollowUps: i.maxFollowUps.value,
     emailRepeatDays: i.emailRepeatDays.value, emailMaxRepeats: i.emailMaxRepeats.value,
     paymentInstructions: i.paymentInstructions.value,
-    emailsPaused: i.emailsPaused.checked, scriptUrl: i.scriptUrl.value, scriptSecret: i.scriptSecret.value, ownerCopy: i.ownerCopy.value,
+    emailsPaused: i.emailsPaused.checked, scriptUrl: i.scriptUrl.value, scriptSecret: i.scriptSecret.value, aiKey: i.aiKey.value, ownerCopy: i.ownerCopy.value,
     templates: Object.fromEntries(Object.entries(form.templates).map(([k, t]) => [k, { en: t.en.value, ne: t.ne.value }])),
     certificate: { title: i.certTitle.value, body: i.certBody.value, footer: i.certFooter.value, numberFormat: i.certNumber.value, logo: pendingLogo },
   };
@@ -406,6 +436,7 @@ async function save() {
     emailsPaused: i.emailsPaused.checked,
     ownerCopy: i.ownerCopy.value,
     script: { url: linkCheck.url, secret: key },
+    ai: { key: i.aiKey.value.trim() },
     lastBackup: state.settings.lastBackup,
   });
   const unknown = findUnknownWords(next.templates);

@@ -36,6 +36,7 @@ export function emptySettings() {
     templates: { followUp: pair(), payment: pair(), emailSubject: pair(), emailBody: pair() },
     certificate: { title: "", body: "", footer: "", logo: "", numberFormat: "" },
     script: { url: "", secret: "" },
+    ai: { key: "" },
     lastBackup: "",
   };
 }
@@ -83,6 +84,8 @@ export function normalizeSettings(raw) {
     url: s.url == null ? "" : String(s.url),
     secret: s.secret == null ? "" : String(s.secret),
   };
+  const ai = isObject(src.ai) ? src.ai : {};
+  out.ai = { key: ai.key == null ? "" : String(ai.key).trim() };
   out.lastBackup = src.lastBackup == null ? "" : String(src.lastBackup);
   return out;
 }

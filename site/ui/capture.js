@@ -4,6 +4,7 @@ import { state, emit, reloadRecords } from "./state.js";
 import { renderRecordForm, SOURCE_LABELS } from "./record-form.js";
 import { parseRegistration } from "../lib/parser.js";
 import { normalizeRecord } from "../lib/records.js";
+import { extractWithAI, aiReasonText } from "../lib/gemini.js";
 import { addRecord, requestPersistence } from "../lib/store.js";
 import * as history from "../lib/history.js";
 
@@ -13,6 +14,7 @@ let textArea, errorEl, step1, step2, sourcesRow, sourceHost;
 let currentSource = "text";
 let formApi = null;
 let reviewOpen = false;
+let reading = false;
 
 export function registerCaptureSource({ id, label, mount }) {
   sources.push({ id, label, mount });
@@ -72,7 +74,24 @@ const sourceContext = {
   getText: () => textArea.value,
   focusText: () => textArea.focus(),
   showText: () => textArea.scrollIntoView({ block: "center", behavior: "smooth" }),
+  aiAvailable,
+  useAiResult,
 };
+
+// True when a Gemini key is saved on this device and the phone is online.
+function aiAvailable() {
+  const key = state.settings && state.settings.ai ? state.settings.ai.key : "";
+  return typeof key === "string" && key.trim() !== "" && navigator.onLine !== false;
+}
+
+// The screenshot source read the pictures with AI: show the review form straight away.
+function useAiResult(result, transcript) {
+  textArea.value = transcript || "";
+  currentSource = "screenshot";
+  errorEl.hidden = true;
+  const { unsure, transcript: _t, ...fields } = result;
+  openReview(fields, Array.isArray(unsure) ? unsure : [], textArea.value, "", { ai: true });
+}
 
 function putText(text, source) {
   textArea.value = String(text == null ? "" : text);
@@ -120,7 +139,8 @@ function clearAll() {
   textArea.focus();
 }
 
-function readDetails() {
+async function readDetails() {
+  if (reading) return;
   stopActiveSource();
   errorEl.hidden = true;
   const text = textArea.value;
@@ -130,6 +150,31 @@ function readDetails() {
     textArea.focus();
     return;
   }
+  let by = { ai: false, reason: "no-key" };
+  let ai = null;
+  if (aiAvailable()) {
+    reading = true;
+    errorEl.textContent = "Reading with AI…";
+    errorEl.hidden = false;
+    errorEl.setAttribute("role", "status");
+    try {
+      ai = await extractWithAI({ text, settings: state.settings });
+    } catch (e) {
+      console.error(e);
+      ai = { ok: false, reason: "bad-answer" };
+    }
+    errorEl.hidden = true;
+    errorEl.setAttribute("role", "alert");
+    reading = false;
+  } else if (state.settings && state.settings.ai && state.settings.ai.key && navigator.onLine === false) {
+    by = { ai: false, reason: "offline" };
+  }
+  if (ai && ai.ok) {
+    const { unsure: u, transcript: _t, ...fields } = ai.result;
+    openReview({ ...fields, status: "inquired" }, Array.isArray(u) ? u : [], text, "", { ai: true });
+    return;
+  }
+  if (ai) by = { ai: false, reason: ai.reason };
   let draft;
   let unsure;
   let notice = "";
@@ -146,10 +191,10 @@ function readDetails() {
     unsure = ["fullName"];
     notice = "The helper could not read this message. The full text is in Remarks.";
   }
-  openReview({ ...draft, status }, unsure, text, notice);
+  openReview({ ...draft, status }, unsure, text, notice, by);
 }
 
-function openReview(draftFields, unsure, originalText, notice) {
+function openReview(draftFields, unsure, originalText, notice, by = null) {
   const draft = normalizeRecord({
     ...draftFields,
     status: draftFields.status || "inquired",
@@ -167,6 +212,9 @@ function openReview(draftFields, unsure, originalText, notice) {
   const source = draft.source;
   step2.append(
     h("h3", { tabindex: "-1" }, "Check the details"),
+    by ? h("p", { class: "notice ai-status", role: "status" }, by.ai
+      ? "Read with AI (Gemini). Check every field before you save."
+      : `Read without AI: ${aiReasonText(by.reason)}. Check every field carefully.`) : null,
     notice ? h("p", { class: "notice", role: "status" }, notice) : null,
     originalText ? h("details", {}, h("summary", {}, "Original message"), h("pre", { class: "original", dir: "auto" }, originalText)) : null,
     formHost,
@@ -179,7 +227,7 @@ function openReview(draftFields, unsure, originalText, notice) {
     unsure,
     saveLabel: "Save registration",
     onCancel: backToMessage,
-    onSave: (values) => saveRecord(values, source),
+    onSave: (values) => saveRecord(values, source, by),
   });
   formApi.focusFirstProblem();
 }
@@ -198,14 +246,14 @@ function closeReview() {
   step1.hidden = false;
 }
 
-async function saveRecord(values, source) {
+async function saveRecord(values, source, by) {
   const today = localToday();
   const first = state.records.length === 0;
   const saved = await addRecord({ ...values, source, createdAt: today, statusDates: { [values.status]: today } });
   try {
     await history.log({
       type: "records", action: "record.created", sn: saved.sn, name: saved.fullName,
-      result: SOURCE_LABELS[source] || SOURCE_LABELS.text,
+      result: (SOURCE_LABELS[source] || SOURCE_LABELS.text) + (by ? (by.ai ? ", read with AI" : ", read by rules") : ""),
     });
   } catch (e) { console.error(e); }
   if (first) requestPersistence().catch(() => {});

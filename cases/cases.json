@@ -7060,5 +7060,583 @@
       "value": false
     },
     "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "AI request: text with courses has one text part, the course names, a message and the full required list",
+    "helper": "geminiRequestSummary",
+    "input": {
+      "text": "Hi, I am Sita Rai, 9800000001",
+      "courses": [
+        {
+          "name": "Caregiver",
+          "keywords": [
+            "care giver"
+          ]
+        },
+        {
+          "name": "Palliative Care",
+          "keywords": []
+        }
+      ]
+    },
+    "expected": {
+      "partsKinds": [
+        "text"
+      ],
+      "courseNamesInPrompt": true,
+      "messageInPrompt": true,
+      "schemaRequired": [
+        "fullName",
+        "phone",
+        "email",
+        "address",
+        "duration",
+        "trainingType",
+        "remarks",
+        "transcript",
+        "unsure"
+      ],
+      "unsureEnum": [
+        "fullName",
+        "phone",
+        "email",
+        "address",
+        "duration",
+        "trainingType",
+        "remarks"
+      ],
+      "temperature": 0,
+      "responseMimeType": "application/json"
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "AI request: two screenshots and no text give one text part and two image parts, no message",
+    "helper": "geminiRequestSummary",
+    "input": {
+      "text": "",
+      "images": [
+        {
+          "mimeType": "image/jpeg",
+          "data": "AAAA"
+        },
+        {
+          "mimeType": "image/jpeg",
+          "data": "BBBB"
+        }
+      ],
+      "courses": [
+        {
+          "name": "Caregiver",
+          "keywords": []
+        }
+      ]
+    },
+    "expected": {
+      "partsKinds": [
+        "text",
+        "image",
+        "image"
+      ],
+      "mimeTypes": [
+        "image/jpeg",
+        "image/jpeg"
+      ],
+      "messageInPrompt": false,
+      "courseNamesInPrompt": true
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "AI request: text plus one image keeps both",
+    "helper": "geminiRequestSummary",
+    "input": {
+      "text": "see picture",
+      "images": [
+        {
+          "mimeType": "image/png",
+          "data": "CCCC"
+        }
+      ],
+      "courses": []
+    },
+    "expected": {
+      "partsKinds": [
+        "text",
+        "image"
+      ],
+      "mimeTypes": [
+        "image/png"
+      ],
+      "messageInPrompt": true
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "AI request: no courses tells the model trainingType must be empty",
+    "helper": "geminiRequestSummary",
+    "input": {
+      "text": "I want to join",
+      "courses": []
+    },
+    "expected": {
+      "noCoursesStated": true,
+      "courseNamesInPrompt": false
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "AI request: blank text and no images is refused",
+    "helper": "geminiRequestSummary",
+    "input": {
+      "text": "   ",
+      "images": [],
+      "courses": []
+    },
+    "expected": {
+      "error": "nothing to read"
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "AI answer: good answer is returned with its model",
+    "helper": "parseGeminiResponse",
+    "input": {
+      "modelVersion": "model-x",
+      "candidates": [
+        {
+          "finishReason": "STOP",
+          "content": {
+            "parts": [
+              {
+                "text": "{\"fullName\":\"Sita Rai\","
+              },
+              {
+                "text": "\"phone\":\"9800000001\"}"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "expected": {
+      "ok": true,
+      "data": {
+        "fullName": "Sita Rai",
+        "phone": "9800000001"
+      },
+      "model": "model-x"
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "AI answer: blocked prompt",
+    "helper": "parseGeminiResponse",
+    "input": {
+      "promptFeedback": {
+        "blockReason": "SAFETY"
+      }
+    },
+    "expected": {
+      "ok": false,
+      "error": "blocked"
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "AI answer: no candidates is empty",
+    "helper": "parseGeminiResponse",
+    "input": {
+      "candidates": []
+    },
+    "expected": {
+      "ok": false,
+      "error": "empty"
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "AI answer: text that is not JSON",
+    "helper": "parseGeminiResponse",
+    "input": {
+      "candidates": [
+        {
+          "finishReason": "STOP",
+          "content": {
+            "parts": [
+              {
+                "text": "Sorry, I cannot do that."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "expected": {
+      "ok": false,
+      "error": "bad-json"
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "AI answer: cut off at the token limit",
+    "helper": "parseGeminiResponse",
+    "input": {
+      "candidates": [
+        {
+          "finishReason": "MAX_TOKENS",
+          "content": {
+            "parts": [
+              {
+                "text": "{\"fullName\":\"Sit"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "expected": {
+      "ok": false,
+      "error": "cut-off"
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "AI error: 400 with an invalid key",
+    "helper": "classifyHttpError",
+    "input": {
+      "status": 400,
+      "body": "{\"error\":{\"status\":\"INVALID_ARGUMENT\",\"details\":[{\"reason\":\"API_KEY_INVALID\"}]}}"
+    },
+    "expected": {
+      "value": "bad-key"
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "AI error: 403 is a refused key",
+    "helper": "classifyHttpError",
+    "input": {
+      "status": 403,
+      "body": ""
+    },
+    "expected": {
+      "value": "bad-key"
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "AI error: 429 is the free limit",
+    "helper": "classifyHttpError",
+    "input": {
+      "status": 429,
+      "body": ""
+    },
+    "expected": {
+      "value": "quota"
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "AI error: 503 is busy",
+    "helper": "classifyHttpError",
+    "input": {
+      "status": 503,
+      "body": ""
+    },
+    "expected": {
+      "value": "busy"
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "AI error: other 4xx is a bad request",
+    "helper": "classifyHttpError",
+    "input": {
+      "status": 404,
+      "body": ""
+    },
+    "expected": {
+      "value": "bad-request"
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "AI clean-up: romanised Nepali chat from the live test (lower-case name, Devanagari digits, 3 mahina)",
+    "helper": "normalizeAiResult",
+    "input": {
+      "data": {
+        "fullName": "ramesh thapa",
+        "phone": "९८०००००००२",
+        "email": "",
+        "address": "Chitwan",
+        "duration": "3 mahina",
+        "trainingType": "palliative",
+        "remarks": "",
+        "transcript": "mero naam ramesh thapa",
+        "unsure": []
+      },
+      "courses": [
+        {
+          "name": "Palliative Care",
+          "keywords": [
+            "palliative"
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "fullName": "Ramesh Thapa",
+      "phone": "9800000002",
+      "duration": "3 months",
+      "trainingType": "Palliative Care",
+      "status": "inquired",
+      "remarks": "",
+      "unsure": [],
+      "address": "Chitwan"
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "AI clean-up: Devanagari name is left as written; Nepali duration words become months",
+    "helper": "normalizeAiResult",
+    "input": {
+      "data": {
+        "fullName": "सुनिता श्रेष्ठ",
+        "phone": "",
+        "email": "",
+        "address": "",
+        "duration": "३ महिना",
+        "trainingType": "",
+        "remarks": "",
+        "transcript": "",
+        "unsure": []
+      },
+      "courses": []
+    },
+    "expected": {
+      "fullName": "सुनिता श्रेष्ठ",
+      "duration": "3 months",
+      "unsure": []
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "AI clean-up: +977 phone becomes 10 digits",
+    "helper": "normalizeAiResult",
+    "input": {
+      "data": {
+        "fullName": "John Doe",
+        "phone": "+977 9800000005"
+      },
+      "courses": []
+    },
+    "expected": {
+      "phone": "9800000005",
+      "unsure": []
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "AI clean-up: a phone that is not a mobile number is dropped, marked unsure and kept in remarks",
+    "helper": "normalizeAiResult",
+    "input": {
+      "data": {
+        "fullName": "Sita Rai",
+        "phone": "12345",
+        "remarks": "wants evening class"
+      },
+      "courses": []
+    },
+    "expected": {
+      "phone": "",
+      "unsure": [
+        "phone"
+      ],
+      "remarks": "wants evening class; 12345"
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "AI clean-up: bad email is dropped, marked unsure and kept in remarks",
+    "helper": "normalizeAiResult",
+    "input": {
+      "data": {
+        "fullName": "Sita Rai",
+        "email": "sita at mail"
+      },
+      "courses": []
+    },
+    "expected": {
+      "email": "",
+      "unsure": [
+        "email"
+      ],
+      "remarks": "sita at mail"
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "AI clean-up: good email is lower-cased",
+    "helper": "normalizeAiResult",
+    "input": {
+      "data": {
+        "fullName": "Sita Rai",
+        "email": "Sita.Rai@Mail.Test"
+      },
+      "courses": []
+    },
+    "expected": {
+      "email": "sita.rai@mail.test",
+      "unsure": []
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "AI clean-up: a course that is not in the list is not guessed",
+    "helper": "normalizeAiResult",
+    "input": {
+      "data": {
+        "fullName": "Sita Rai",
+        "trainingType": "Yoga",
+        "remarks": ""
+      },
+      "courses": [
+        {
+          "name": "Caregiver",
+          "keywords": []
+        }
+      ]
+    },
+    "expected": {
+      "trainingType": "",
+      "unsure": [
+        "trainingType"
+      ],
+      "remarks": "Course mentioned: Yoga"
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "AI clean-up: no courses in Settings means no training type",
+    "helper": "normalizeAiResult",
+    "input": {
+      "data": {
+        "fullName": "Sita Rai",
+        "trainingType": "Caregiver"
+      },
+      "courses": []
+    },
+    "expected": {
+      "trainingType": "",
+      "unsure": [
+        "trainingType"
+      ],
+      "remarks": "Course mentioned: Caregiver"
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "AI clean-up: course name in a different case matches the saved course",
+    "helper": "normalizeAiResult",
+    "input": {
+      "data": {
+        "fullName": "Sita Rai",
+        "trainingType": "caregiver"
+      },
+      "courses": [
+        {
+          "name": "Caregiver",
+          "keywords": []
+        }
+      ]
+    },
+    "expected": {
+      "trainingType": "Caregiver",
+      "unsure": []
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "AI clean-up: empty name is marked unsure",
+    "helper": "normalizeAiResult",
+    "input": {
+      "data": {
+        "fullName": "   ",
+        "phone": "9800000001"
+      },
+      "courses": []
+    },
+    "expected": {
+      "fullName": "",
+      "unsure": [
+        "fullName"
+      ],
+      "phone": "9800000001"
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "AI clean-up: a duration the rules cannot read is kept and marked unsure",
+    "helper": "normalizeAiResult",
+    "input": {
+      "data": {
+        "fullName": "Sita Rai",
+        "duration": "as long as needed"
+      },
+      "courses": []
+    },
+    "expected": {
+      "duration": "as long as needed",
+      "unsure": [
+        "duration"
+      ]
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "AI clean-up: only real field names stay in unsure, in field order, once",
+    "helper": "normalizeAiResult",
+    "input": {
+      "data": {
+        "fullName": "Sita Rai",
+        "unsure": [
+          "address",
+          "colour",
+          "fullName",
+          "address",
+          5
+        ]
+      },
+      "courses": []
+    },
+    "expected": {
+      "unsure": [
+        "fullName",
+        "address"
+      ]
+    },
+    "confirmedBy": "Sarasij"
+  },
+  {
+    "name": "AI clean-up: wrong types and extra spaces are tidied; transcript keeps its lines",
+    "helper": "normalizeAiResult",
+    "input": {
+      "data": {
+        "fullName": "  SITA   RAI ",
+        "phone": 9800000001,
+        "address": [
+          "x"
+        ],
+        "transcript": "a  b\n\n c "
+      },
+      "courses": []
+    },
+    "expected": {
+      "fullName": "Sita Rai",
+      "address": "",
+      "transcript": "a b\nc"
+    },
+    "confirmedBy": "Sarasij"
   }
 ]

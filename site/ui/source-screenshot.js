@@ -3,12 +3,33 @@ import { h, clear } from "./dom.js";
 import { registerCaptureSource } from "./capture.js";
 import { joinScreenshotTexts } from "../lib/parser.js";
 import { getMeta, setMeta } from "../lib/store.js";
+import { extractWithAI, aiReasonText } from "../lib/gemini.js";
+import { state } from "./state.js";
 
 const TESS_ESM = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.esm.min.js";
 const TESS_WORKER = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js";
 const TESS_CORE = "https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1";
 const MAX_LONG_SIDE = 2000;
 const MIN_SHORT_SIDE = 1000;
+const AI_MAX_IMAGES = 6;
+const AI_LONG_SIDE = 1600;
+
+// A picture made smaller for the AI: JPEG, longest side 1600 px, as base64 without the data: prefix.
+async function prepareForAi(file) {
+  const bmp = await createImageBitmap(file);
+  const scale = Math.min(1, AI_LONG_SIDE / Math.max(bmp.width, bmp.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(bmp.width * scale));
+  canvas.height = Math.max(1, Math.round(bmp.height * scale));
+  const g = canvas.getContext("2d");
+  g.fillStyle = "#fff";
+  g.fillRect(0, 0, canvas.width, canvas.height);
+  g.imageSmoothingQuality = "high";
+  g.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+  bmp.close();
+  const url = canvas.toDataURL("image/jpeg", 0.85);
+  return { mimeType: "image/jpeg", data: url.slice(url.indexOf(",") + 1) };
+}
 
 let tesseractPromise = null;
 function loadTesseract() {
@@ -108,7 +129,7 @@ function mount(container, ctx) {
     killWorker();
   } }, "Stop reading");
   const hint = h("p", { class: "hint" },
-    "Pick one or more chat screenshots, in order. They are read on this phone; the pictures are not uploaded.");
+    "Pick one or more chat screenshots, in order. With an AI key in Settings they are sent to Google Gemini to be read; without one they are read on this phone and not uploaded.");
   container.append(hint, input, label, list, errorEl, noticeEl, h("div", { class: "actions" }, stopBtn));
 
   getMeta("ocrReady").then((v) => {
@@ -153,6 +174,32 @@ function mount(container, ctx) {
     if (pics.length === 0) {
       fail("These files are not pictures. Choose screenshots (PNG or JPG).");
       return;
+    }
+    let aiNotice = "";
+    if (ctx.aiAvailable()) {
+      if (pics.length > AI_MAX_IMAGES) {
+        fail(`Pick at most ${AI_MAX_IMAGES} screenshots at a time.`);
+        return;
+      }
+      setBusy(true);
+      stopBtn.hidden = true;
+      list.append(h("li", {}, "Reading with AI…"));
+      let ai;
+      try {
+        const images = [];
+        for (const f of pics) images.push(await prepareForAi(f));
+        ai = await extractWithAI({ images, settings: state.settings });
+      } catch (e) {
+        console.error(e);
+        ai = { ok: false, reason: "bad-answer" };
+      }
+      setBusy(false);
+      clear(list);
+      if (ai.ok) {
+        ctx.useAiResult(ai.result, ai.result.transcript);
+        return;
+      }
+      aiNotice = `The AI could not read the pictures (${aiReasonText(ai.reason)}), so they were read on this phone instead. Check the text carefully. `;
     }
     let ready = false;
     try { ready = (await getMeta("ocrReady")) === true; } catch (e) { console.error(e); }
@@ -238,7 +285,7 @@ function mount(container, ctx) {
     }
     const before = ctx.getText().trim();
     ctx.putText(before === "" ? text : before + "\n\n" + text, "screenshot");
-    noticeEl.textContent = (stopped ? "Stopped. " : "") +
+    noticeEl.textContent = aiNotice + (stopped ? "Stopped. " : "") +
       `Text from ${texts.length} of ${n} screenshots is in the box above. Check it and fix any mistakes, then tap Read details.` +
       (before !== "" ? " It was added below the text that was already there." : "");
     noticeEl.hidden = false;

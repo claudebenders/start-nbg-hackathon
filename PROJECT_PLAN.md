@@ -23,7 +23,7 @@ This is slow, repetitive and easy to get wrong. The goal is a simple app on her 
 
 | Topic | Decision |
 | --- | --- |
-| Extraction | **Runs fully in the browser, with fixed rules.** OCR uses Tesseract.js. Voice uses the browser's built-in speech-to-text. A rule-based parser then fills in the fields. No AI model, no API key. |
+| Extraction | **AI first, rules as the fallback.** With a Google Gemini key saved in Settings on her device, pasted text, voice transcripts and screenshots (sent as pictures, no OCR) are read by Gemini into the review form. A plain-code step then cleans the answer (phone digits, duration words, course names from her list). With no key, no internet or a Gemini error, the built-in rule-based parser (and Tesseract.js OCR for screenshots) is used, and the form says it was read without AI and why. Voice still uses the browser's built-in speech-to-text. She always reviews every field. |
 | Storage | **On her device**, in the browser's storage (IndexedDB). She can export to CSV/Excel and back up or restore the data from a file. The one exception is the small payment list the email sender needs (see §4.5). |
 | Calendar | **One-tap "Add to Google Calendar" button**, like the ones in emails. A downloadable `.ics` file is offered as a backup option for other calendars. |
 | Payment tracking | **Separate fields** for email, fee, amount paid, due date and next follow-up date. These are kept apart from Remarks. |
@@ -64,9 +64,10 @@ SN and Full Name are required; every other field is optional. A row with only a 
 ### 4.1 Capture a registration
 Three ways in, all ending at the same **review form**. Nothing saves without her pressing Save.
 
-1. **Chat screenshot (OCR)**
-   - She uploads or shares one or more screenshots.
-   - Tesseract.js reads them using the English and Nepali language packs (`eng+nep`).
+1. **Chat screenshot (AI, with OCR fallback)**
+   - She uploads or shares one or more screenshots (up to 6 at a time).
+   - AI first: with a Gemini key and internet, the pictures (made smaller on the phone) go to Gemini in one request, and the review form is filled from its answer. The chat text it read is shown in the text box.
+   - Fallback: with no key, no internet or an AI error, Tesseract.js reads them using the English and Nepali language packs (`eng+nep`).
    - The language data is cached after the first download.
    - Tidy-up step: drop chat interface text (times, "Seen", reaction labels) and join broken lines.
 2. **Voice note after a phone call (speech-to-text)**
@@ -76,8 +77,10 @@ Three ways in, all ending at the same **review form**. Nothing saves without her
    - Note: on Chrome/Android, browser speech recognition sends audio to Google and needs internet.
 3. **Paste or type text.** For copied DMs, and as a fallback when OCR or speech gets things wrong.
 
-### 4.2 Rule-based parser (the core business logic)
-A single pure function: `parseRegistration(text) → { fullName, address, duration, trainingType, status, remarks, phone, email }`.
+### 4.2 Reading the text: AI first, rule-based parser as the fallback
+"Read details" sends the text to Gemini when a key is saved and the phone is online. The answer is cleaned by a pure function (`normalizeAiResult`) that reuses the parser's phone, duration and course rules, and anything it cannot trust is marked as unsure. A small line above the form says "Read with AI (Gemini)" or "Read without AI: <reason>". If the AI is not available, the rule-based parser below runs.
+
+The rule-based parser is a single pure function: `parseRegistration(text) → { fullName, address, duration, trainingType, status, remarks, phone, email }`.
 
 - **Name:** labels like "name", "naam", "mero naam … ho", "नाम", "मेरो नाम".
 - **Address:** labels like "address", "thegana", "ठेगाना", "… bata", "… बाट". Optionally checked against a list of Nepal districts and cities.
@@ -154,7 +157,8 @@ A single pure function: `parseRegistration(text) → { fullName, address, durati
 - **App type:** a Progressive Web App (installable on her phone's home screen; works offline after the first load). Plain HTML/CSS/JavaScript, with no build step needed.
 - **Hosting:** any static host (e.g. GitHub Pages). Only the empty app is hosted, never her data.
 - **Libraries:**
-  - Tesseract.js for OCR,
+  - Google Gemini (free tier, called directly from the browser with the key from Settings) to read text and screenshots,
+  - Tesseract.js for OCR when the AI is not available,
   - the browser's built-in speech recognition,
   - Google Calendar "template" links (`calendar.google.com/calendar/render?action=TEMPLATE&text=…&dates=…&details=…`),
   - an `.ics` generator written by hand.
@@ -168,7 +172,7 @@ A single pure function: `parseRegistration(text) → { fullName, address, durati
   - `sync.js`: talks to the Apps Script
   - `certificate.html/js`, `app.js`, `index.html`: the screens
   - `apps-script/Code.gs`: the email sender, plus `apps-script/SETUP.md`
-- **Privacy:** only the payment list goes to her own Google account. No third-party services, no analytics. The secret key stops anyone else from writing to the script.
+- **Privacy:** the payment list goes to her own Google account. Messages and screenshots she reads with AI are sent to Google Gemini; on Google's free tier, Google may use them to improve its services. The Gemini key is kept only in Settings on her device and is left out of backups. Without a key nothing is sent to Gemini. No analytics. The secret key stops anyone else from writing to the email script.
 
 ## 6. Delivery phases
 
@@ -201,7 +205,10 @@ A single pure function: `parseRegistration(text) → { fullName, address, durati
 - **Wrong email = wrong person.** The review form highlights the email field, and the first email to anyone is sent only after she confirms the address once (one tick when saving).
 - **The one-tap calendar button still needs one "Save" tap.** Fully automatic adding needs Google sign-in through the script (optional later upgrade).
 - **Mixed-language parsing is imperfect.** She always reviews before saving, unmatched text goes to Remarks, and every miss becomes a new test case.
-- **OCR quality** depends on how clear the screenshot is. Devanagari OCR is weaker than English.
+- **Data goes to Google when she reads with AI.** On the free tier Google may use it to improve its services. The Settings screen says so. Leaving the key empty keeps everything on the phone.
+- **AI quota and outages.** The free tier has limits and the service is sometimes busy. The app tries a second model, then falls back to the built-in rules and says so.
+- **The AI can be wrong.** It may misread a name or number. A plain-code clean-up drops values that do not look valid, and she still reviews every field before saving.
+- **OCR quality** (the fallback path) depends on how clear the screenshot is. Devanagari OCR is weaker than English.
 - **Speech recognition** needs internet and sends audio to the browser vendor.
 - **Device data is lost without a backup.** Mitigation: weekly backup prompt.
 
