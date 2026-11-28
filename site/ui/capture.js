@@ -1,0 +1,169 @@
+// Capture screen: paste text, read details, check the form, save.
+import { h, clear, localToday, toast } from "./dom.js";
+import { state, emit, reloadRecords } from "./state.js";
+import { renderRecordForm, SOURCE_LABELS } from "./record-form.js";
+import { parseRegistration } from "../lib/parser.js";
+import { normalizeRecord } from "../lib/records.js";
+import { addRecord, requestPersistence } from "../lib/store.js";
+import * as history from "../lib/history.js";
+
+const sources = [];
+let root = null;
+let textArea, errorEl, step1, step2, sourcesRow, sourceHost;
+let currentSource = "text";
+let formApi = null;
+let reviewOpen = false;
+
+export function registerCaptureSource({ id, label, mount }) {
+  sources.push({ id, label, mount });
+  if (root) renderSources();
+}
+
+export function hasUnsavedReview() {
+  return reviewOpen;
+}
+
+export function onShow() {}
+
+function renderSources() {
+  if (sourcesRow) { sourcesRow.remove(); sourcesRow = null; }
+  if (sourceHost) { sourceHost.remove(); sourceHost = null; }
+  if (sources.length === 0) return;
+  sourcesRow = h("div", { class: "capture-sources actions" }, sources.map((s) =>
+    h("button", { type: "button", class: "secondary", onclick: () => {
+      clear(sourceHost);
+      s.mount(sourceHost, { useText });
+    } }, s.label)));
+  sourceHost = h("div", { class: "capture-source-host" });
+  step1.insertBefore(sourcesRow, textArea.previousElementSibling);
+  step1.insertBefore(sourceHost, textArea.previousElementSibling);
+}
+
+function useText(text, source) {
+  textArea.value = text;
+  currentSource = source === "screenshot" || source === "voice" ? source : "text";
+  readDetails();
+}
+
+export function initCapture(panel) {
+  root = panel;
+  clear(panel);
+  textArea = h("textarea", { id: "capture-text", rows: "8", dir: "auto", spellcheck: "false" });
+  errorEl = h("p", { id: "capture-error", class: "error", role: "alert", hidden: true });
+  step1 = h("div", { class: "capture-step1" },
+    h("p", { class: "lead" }, "Paste a chat message or type your call notes. The helper fills in the form for you to check."),
+    h("label", { for: "capture-text" }, "Message or notes"),
+    textArea,
+    errorEl,
+    h("div", { class: "actions" },
+      h("button", { type: "button", class: "primary", onclick: readDetails }, "Read details"),
+      h("button", { type: "button", class: "secondary", onclick: () => openReview({}, [], "", "") }, "Fill in by hand"),
+      h("button", { type: "button", class: "link", onclick: clearAll }, "Clear")));
+  step2 = h("div", { class: "capture-step2", hidden: true });
+  panel.append(h("h2", { tabindex: "-1" }, "Capture a registration"), step1, step2);
+  renderSources();
+}
+
+function clearAll() {
+  textArea.value = "";
+  currentSource = "text";
+  errorEl.hidden = true;
+  textArea.focus();
+}
+
+function readDetails() {
+  errorEl.hidden = true;
+  const text = textArea.value;
+  if (text.trim() === "") {
+    errorEl.textContent = "Paste or type a message first.";
+    errorEl.hidden = false;
+    textArea.focus();
+    return;
+  }
+  let draft;
+  let unsure;
+  let notice = "";
+  let status = "inquired";
+  try {
+    const parsed = parseRegistration(text, { courses: state.settings.courses });
+    const { unsure: u, ...fields } = parsed || {};
+    draft = fields;
+    unsure = Array.isArray(u) ? u : [];
+    status = fields.status || "inquired";
+  } catch (e) {
+    console.error(e);
+    draft = { remarks: text };
+    unsure = ["fullName"];
+    notice = "The helper could not read this message. The full text is in Remarks.";
+  }
+  openReview({ ...draft, status }, unsure, text, notice);
+}
+
+function openReview(draftFields, unsure, originalText, notice) {
+  const draft = normalizeRecord({
+    ...draftFields,
+    status: draftFields.status || "inquired",
+    source: currentSource,
+    emailConfirmed: false,
+    payments: [],
+    createdAt: "",
+    statusDates: {},
+  });
+  reviewOpen = true;
+  step1.hidden = true;
+  step2.hidden = false;
+  clear(step2);
+  const formHost = h("div");
+  const source = draft.source;
+  step2.append(
+    h("h3", { tabindex: "-1" }, "Check the details"),
+    notice ? h("p", { class: "notice", role: "status" }, notice) : null,
+    originalText ? h("details", {}, h("summary", {}, "Original message"), h("pre", { class: "original", dir: "auto" }, originalText)) : null,
+    formHost,
+    h("div", { class: "actions" },
+      h("button", { type: "button", class: "secondary", onclick: backToMessage }, "Back to the message")));
+  formApi = renderRecordForm(formHost, {
+    record: draft,
+    settings: state.settings,
+    mode: "new",
+    unsure,
+    saveLabel: "Save registration",
+    onCancel: backToMessage,
+    onSave: (values) => saveRecord(values, source),
+  });
+  formApi.focusFirstProblem();
+}
+
+function backToMessage() {
+  if (formApi && formApi.isDirty() && !confirm("Leave this form? The details you changed here will be lost.")) return;
+  closeReview();
+  textArea.focus();
+}
+
+function closeReview() {
+  reviewOpen = false;
+  formApi = null;
+  clear(step2);
+  step2.hidden = true;
+  step1.hidden = false;
+}
+
+async function saveRecord(values, source) {
+  const today = localToday();
+  const first = state.records.length === 0;
+  const saved = await addRecord({ ...values, source, createdAt: today, statusDates: { [values.status]: today } });
+  try {
+    await history.log({
+      type: "records", action: "record.created", sn: saved.sn, name: saved.fullName,
+      result: SOURCE_LABELS[source] || SOURCE_LABELS.text,
+    });
+  } catch (e) { console.error(e); }
+  if (first) requestPersistence().catch(() => {});
+  await reloadRecords();
+  textArea.value = "";
+  currentSource = "text";
+  errorEl.hidden = true;
+  closeReview();
+  toast("Saved as SN " + saved.sn + ".");
+  emit("navigate", { tab: "registrations", sn: saved.sn, highlight: true });
+}

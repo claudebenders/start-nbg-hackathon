@@ -1,19 +1,43 @@
+// file: checks/self-test.mjs
 // Check: the checks themselves.
 // A check that cannot fail is not a check. Before trusting a green result, this proves
-// that a helper giving no answers is caught, and that known slop is flagged.
+// that a helper giving no answers is caught (for every helper the cases use), that a
+// case naming an unknown helper is caught, and that known slop is flagged.
 import { fileURLToPath } from "node:url";
-import { runCases } from "./run-cases.mjs";
+import { HELPERS, runCases, canonical } from "./run-cases.mjs";
 import { findSlop } from "./slop-scan.mjs";
 
 export function selfTest() {
   const problems = [];
 
-  const withBrokenHelper = runCases(() => ({}));
+  const broken = Object.fromEntries(Object.keys(HELPERS).map((name) => [name, () => ({})]));
+  const withBrokenHelper = runCases(broken);
   if (withBrokenHelper.total > 0 && withBrokenHelper.passed > 0) {
     problems.push(
       `a helper that returns no answers still passed ${withBrokenHelper.passed} of ${withBrokenHelper.total} cases. The case check has been weakened.`,
     );
   }
+  const usedHelpers = new Set(withBrokenHelper.results.map((r) => r.helper).filter((h) => h !== null));
+  for (const name of usedHelpers) {
+    const stillPassed = withBrokenHelper.results.filter((r) => r.helper === name && r.passed).length;
+    if (stillPassed > 0) {
+      problems.push(
+        `a "${name}" helper that returns no answers still passed ${stillPassed} of its cases. The case check has been weakened.`,
+      );
+    }
+  }
+
+  const withNoHelpers = runCases({});
+  if (withNoHelpers.total > 0 && withNoHelpers.passed > 0) {
+    problems.push(
+      `cases naming a helper that does not exist still passed ${withNoHelpers.passed} of ${withNoHelpers.total}. The case check has been weakened.`,
+    );
+  }
+
+  if (canonical({ a: [1, 2] }) === canonical({ a: [2, 1] }) || canonical(Number.NaN) === canonical(null)) {
+    problems.push("the answer comparison treats different answers as equal. The case check has been weakened.");
+  }
+
   if (findSlop("Lorem ipsum dolor sit amet").length === 0) {
     problems.push("the slop scan no longer flags filler text. The slop scan has been weakened.");
   }

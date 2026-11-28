@@ -1,28 +1,54 @@
-import { quote } from "./quote.js";
+// Boot and wiring only. The business rules live in lib/, the screens in ui/.
+import { openStore } from "./lib/store.js";
+import { reloadRecords, reloadSettings } from "./ui/state.js";
+import { initTabs, registerScreen } from "./ui/tabs.js";
+import { initCapture, onShow as showCapture, hasUnsavedReview } from "./ui/capture.js";
+import { initRegistrations, onShow as showRegistrations, hasOpenEditorChanges } from "./ui/registrations.js";
+import { initHistoryView, onShow as showHistory, refreshBadge } from "./ui/history-view.js";
+import { initSettings, onShow as showSettings, isDirty as isSettingsDirty } from "./ui/settings.js";
 
-const euro = new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" });
 const byId = (id) => document.getElementById(id);
 
-byId("form").addEventListener("submit", (event) => {
-  event.preventDefault();
-  const error = byId("error");
-  const result = byId("result");
-  error.hidden = true;
-
+async function boot() {
   try {
-    const q = quote({
-      areaM2: Number(byId("areaM2").value),
-      coats: Number(byId("coats").value),
-      distanceKm: Number(byId("distanceKm").value),
-    });
-    for (const key of ["labour", "travel", "net", "vat", "gross"]) {
-      byId(key).textContent = euro.format(q[key]);
-    }
-    byId("note").hidden = !q.minimumApplied;
-    result.hidden = false;
-  } catch (problem) {
-    result.hidden = true;
-    error.textContent = problem.message;
-    error.hidden = false;
+    await openStore();
+    await reloadSettings();
+    await reloadRecords();
+  } catch (e) {
+    const fatal = byId("fatal");
+    fatal.textContent = (e && e.message ? e.message : "The app could not start.") + " Your data has not been changed.";
+    fatal.hidden = false;
+    document.querySelectorAll('[role="tabpanel"]').forEach((p) => { p.hidden = true; });
+    return;
   }
-});
+
+  initCapture(byId("panel-capture"));
+  initRegistrations(byId("panel-registrations"));
+  initHistoryView(byId("panel-history"), document.querySelector("#tab-history .tab-badge"));
+  initSettings(byId("panel-settings"));
+
+  registerScreen("capture", showCapture);
+  registerScreen("registrations", showRegistrations);
+  registerScreen("history", showHistory);
+  registerScreen("settings", showSettings);
+
+  initTabs({
+    beforeLeave: (from) => {
+      if (from === "settings") return !isSettingsDirty() || confirm("You have unsaved settings. Leave without saving?");
+      if (from === "capture") return !hasUnsavedReview() || confirm("Leave without saving this registration?");
+      if (from === "registrations") return !hasOpenEditorChanges() || confirm("Discard your unsaved changes?");
+      return true;
+    },
+  });
+
+  refreshBadge();
+
+  window.addEventListener("beforeunload", (e) => {
+    if (isSettingsDirty() || hasUnsavedReview() || hasOpenEditorChanges()) {
+      e.preventDefault();
+      e.returnValue = "";
+    }
+  });
+}
+
+boot();

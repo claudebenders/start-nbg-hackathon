@@ -1,44 +1,34 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Quote helper</title>
-    <link rel="stylesheet" href="style.css" />
-  </head>
-  <body>
-    <main>
-      <h1>Quote helper</h1>
-      <p class="lead">A painting quote in ten seconds, by the owner's own rules.</p>
-
-      <form id="form">
-        <label>Wall area in m²
-          <input id="areaM2" type="number" min="0" step="0.5" value="40" required />
-        </label>
-        <label>Coats of paint
-          <input id="coats" type="number" min="1" step="1" value="2" required />
-        </label>
-        <label>Distance to the customer in km
-          <input id="distanceKm" type="number" min="0" step="1" value="5" required />
-        </label>
-        <button type="submit">Work out the quote</button>
-      </form>
-
-      <section id="result" aria-live="polite" hidden>
-        <table>
-          <tbody>
-            <tr><th scope="row">Labour</th><td id="labour"></td></tr>
-            <tr><th scope="row">Travel</th><td id="travel"></td></tr>
-            <tr><th scope="row">Net</th><td id="net"></td></tr>
-            <tr><th scope="row">VAT 19%</th><td id="vat"></td></tr>
-            <tr class="total"><th scope="row">Total</th><td id="gross"></td></tr>
-          </tbody>
-        </table>
-        <p id="note" class="note" hidden>The minimum order of 150.00 € net was applied.</p>
-      </section>
-
-      <p id="error" class="error" role="alert" hidden></p>
-    </main>
-    <script type="module" src="app.js"></script>
-  </body>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1f5c4a">
+  <title>Registration helper</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#panels">Skip to content</a>
+  <header class="app-header">
+    <h1>Registration helper</h1>
+    <nav aria-label="Main">
+      <div role="tablist" class="tabs">
+        <button role="tab" id="tab-capture" aria-controls="panel-capture" aria-selected="true">Capture</button>
+        <button role="tab" id="tab-registrations" aria-controls="panel-registrations" aria-selected="false" tabindex="-1">Registrations</button>
+        <button role="tab" id="tab-history" aria-controls="panel-history" aria-selected="false" tabindex="-1">History <span class="tab-badge" hidden></span></button>
+        <button role="tab" id="tab-settings" aria-controls="panel-settings" aria-selected="false" tabindex="-1">Settings</button>
+      </div>
+    </nav>
+  </header>
+  <main id="panels">
+    <section role="tabpanel" id="panel-capture" aria-labelledby="tab-capture"></section>
+    <section role="tabpanel" id="panel-registrations" aria-labelledby="tab-registrations" hidden></section>
+    <section role="tabpanel" id="panel-history" aria-labelledby="tab-history" hidden></section>
+    <section role="tabpanel" id="panel-settings" aria-labelledby="tab-settings" hidden></section>
+    <p id="fatal" class="error" role="alert" hidden></p>
+  </main>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <noscript><p class="error">This app needs JavaScript. Turn it on in your browser settings.</p></noscript>
+  <script type="module" src="app.js"></script>
+</body>
 </html>

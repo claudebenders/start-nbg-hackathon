@@ -1,12 +1,55 @@
+// file: checks/run-cases.mjs
 // Check: the real cases.
-// Runs every case in cases/cases.json through the business rules and compares
-// the result with the answer the business owner confirmed.
+// Runs every case in cases/cases.json through the business rule it names in "helper"
+// and compares the result with the answer the business owner confirmed.
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { quote } from "../site/quote.js";
+import { parseRegistration, tidyChatText } from "../site/lib/parser.js";
+import { amountDue, emailDecision } from "../site/lib/payments.js";
+import { remindersFor, googleCalendarUrl, icsText, fillTemplate, whatsappUrl, smsUrl } from "../site/lib/reminders.js";
+import { toCsv } from "../site/lib/csv.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+
+// Every rule a case can name in "helper". Each entry takes the case "input" and returns
+// an object; rules that return a string, number, list or null are wrapped as { value }.
+export const HELPERS = {
+  quote: (i) => quote(i),
+  parseRegistration: (i) => parseRegistration(i.text, { courses: i.courses }),
+  tidyChatText: (i) => ({ value: tidyChatText(i.text) }),
+  amountDue: (i) => ({ value: amountDue(i.record) }),
+  emailDecision: (i) => emailDecision(i.record, { today: i.today, settings: i.settings, sentLog: i.sentLog }),
+  remindersFor: (i) => ({ value: remindersFor(i.record, { today: i.today, settings: i.settings }) }),
+  googleCalendarUrl: (i) => ({ value: googleCalendarUrl(i.reminder) }),
+  icsText: (i) => ({ value: icsText(i.reminder, { uid: i.uid, stamp: i.stamp }) }),
+  fillTemplate: (i) => ({ value: fillTemplate(i.template, i.values) }),
+  whatsappUrl: (i) => ({ value: whatsappUrl(i.phone, i.text) }),
+  smsUrl: (i) => ({ value: smsUrl(i.phone, i.text) }),
+  toCsv: (i) => ({ value: toCsv(i.records) }),
+};
+
+// The painting-quote cases were written before cases named their helper.
+// Until they are retired, a case with no "helper" is checked with "quote".
+const LEGACY_HELPER = "quote";
+
+const has = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
+
+// One text form per value, so two answers are equal only if they are the same data.
+// Object keys are sorted; numbers that JSON cannot hold (NaN, Infinity) stay visible.
+export function canonical(value) {
+  if (value === undefined) return "undefined";
+  if (typeof value === "number" && !Number.isFinite(value)) return String(value);
+  if (Array.isArray(value)) return `[${value.map(canonical).join(",")}]`;
+  if (value !== null && typeof value === "object") {
+    return `{${Object.keys(value)
+      .sort()
+      .map((key) => `${JSON.stringify(key)}:${canonical(value[key])}`)
+      .join(",")}}`;
+  }
+  return JSON.stringify(value);
+}
 
 export function readCases(text) {
   let cases;
@@ -26,68 +69,88 @@ export function readCases(text) {
   return { cases, problem: null };
 }
 
-// helper: the function under test. The self-test passes a broken one on purpose.
-export function runCases(helper = quote) {
+// helpers: name -> function. The self-test passes broken ones on purpose.
+export function runCases(helpers = HELPERS) {
   let text;
   try {
     text = readFileSync(join(root, "cases", "cases.json"), "utf8");
   } catch (error) {
-    return { passed: 0, total: 0, problems: [`cases/cases.json cannot be opened: ${error.message}`] };
+    return { passed: 0, total: 0, problems: [`cases/cases.json cannot be opened: ${error.message}`], results: [] };
   }
   const { cases, problem } = readCases(text);
-  if (problem) return { passed: 0, total: 0, problems: [problem] };
+  if (problem) return { passed: 0, total: 0, problems: [problem], results: [] };
   if (cases.length === 0) {
-    return { passed: 0, total: 0, problems: ["cases/cases.json has no cases. A helper with no cases is unchecked."] };
+    return { passed: 0, total: 0, problems: ["cases/cases.json has no cases. A helper with no cases is unchecked."], results: [] };
   }
 
+  const known = Object.keys(helpers).join(", ");
   const problems = [];
+  const results = [];
   const seen = new Set();
   let passed = 0;
   cases.forEach((c, index) => {
     const label = c && c.name ? c.name : `case ${index + 1}`;
+    const fail = (message, helperName = null) => {
+      problems.push(message);
+      results.push({ name: label, helper: helperName, passed: false });
+    };
     if (!c || typeof c !== "object") {
-      problems.push(`${label}: this entry is not a case. A case looks like { "name": ..., "input": ..., "expected": ..., "confirmedBy": ... }`);
+      fail(`${label}: this entry is not a case. A case looks like { "name": ..., "helper": ..., "input": ..., "expected": ..., "confirmedBy": ... }`);
       return;
     }
     if (!c.name || String(c.name).trim() === "") {
-      problems.push(`${label}: "name" is empty. Every case needs a name, so a failure can be traced.`);
+      fail(`${label}: "name" is empty. Every case needs a name, so a failure can be traced.`);
       return;
     }
     if (seen.has(c.name)) {
-      problems.push(`${label}: two cases have this name. Names must be different.`);
+      fail(`${label}: two cases have this name. Names must be different.`);
       return;
     }
     seen.add(c.name);
     if (!c.confirmedBy || String(c.confirmedBy).trim() === "") {
-      problems.push(`${label}: "confirmedBy" is empty. Who in the business confirmed this answer?`);
+      fail(`${label}: "confirmedBy" is empty. Who in the business confirmed this answer?`);
+      return;
+    }
+    const helperName = has(c, "helper") ? c.helper : LEGACY_HELPER;
+    if (typeof helperName !== "string" || helperName.trim() === "") {
+      fail(`${label}: "helper" is empty. Which rule does this case check? Known helpers: ${known}.`);
+      return;
+    }
+    if (!has(helpers, helperName) || typeof helpers[helperName] !== "function") {
+      fail(`${label}: "helper" is "${helperName}", which is not a known helper. Known helpers: ${known}.`, helperName);
       return;
     }
     if (!c.input || typeof c.input !== "object") {
-      problems.push(`${label}: "input" is missing.`);
+      fail(`${label}: "input" is missing.`, helperName);
       return;
     }
-    if (!c.expected || typeof c.expected !== "object" || Object.keys(c.expected).length === 0) {
-      problems.push(`${label}: "expected" is empty. What is the right answer?`);
+    if (!c.expected || typeof c.expected !== "object" || Array.isArray(c.expected) || Object.keys(c.expected).length === 0) {
+      fail(`${label}: "expected" is empty. What is the right answer?`, helperName);
       return;
     }
     let actual;
     try {
-      actual = helper(c.input);
+      actual = helpers[helperName](c.input);
     } catch (error) {
-      problems.push(`${label}: the helper stopped with an error: ${error.message}`);
+      fail(`${label}: the helper stopped with an error: ${error.message}`, helperName);
       return;
     }
-    const wrong = Object.entries(c.expected).filter(([key, want]) => !actual || actual[key] !== want);
+    const isObject = actual !== null && typeof actual === "object" && !Array.isArray(actual);
+    const wrong = Object.entries(c.expected).filter(
+      ([key, want]) => !isObject || !has(actual, key) || canonical(actual[key]) !== canonical(want),
+    );
     if (wrong.length === 0) {
       passed += 1;
+      results.push({ name: label, helper: helperName, passed: true });
     } else {
       for (const [key, want] of wrong) {
-        const got = actual && key in actual ? actual[key] : "nothing (the helper has no such result)";
-        problems.push(`${label}: ${key} should be ${want}, the helper says ${got}`);
+        const got = isObject && has(actual, key) ? canonical(actual[key]) : "nothing (the helper has no such result)";
+        problems.push(`${label}: ${key} should be ${canonical(want)}, the helper says ${got}`);
       }
+      results.push({ name: label, helper: helperName, passed: false });
     }
   });
-  return { passed, total: cases.length, problems };
+  return { passed, total: cases.length, problems, results };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
