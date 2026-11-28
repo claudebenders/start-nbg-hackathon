@@ -1,1 +1,7 @@
-[]
+[
+  { "name": "Standard job: living room, two coats, nearby", "agreedBy": "nemanja: painting template, not part of this project" },
+  { "name": "Small job: the minimum order applies", "agreedBy": "nemanja: painting template, not part of this project" },
+  { "name": "Far away: travel is charged beyond 10 km", "agreedBy": "nemanja: painting template, not part of this project" },
+  { "name": "Exactly at the free travel limit: no travel charge", "agreedBy": "nemanja: painting template, not part of this project" },
+  { "name": "Big job: 10% off labour over 100 m²", "agreedBy": "nemanja: painting template, not part of this project" }
+]

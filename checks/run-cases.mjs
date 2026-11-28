@@ -5,7 +5,6 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import { quote } from "../site/quote.js";
 import { parseRegistration, tidyChatText, joinScreenshotTexts } from "../site/lib/parser.js";
 import { amountDue, emailDecision, dailyPlan, paymentEmail } from "../site/lib/payments.js";
 import { remindersFor, markFollowedUp, googleCalendarUrl, icsText, fillTemplate, whatsappUrl, smsUrl } from "../site/lib/reminders.js";
@@ -20,7 +19,6 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 // Every rule a case can name in "helper". Each entry takes the case "input" and returns
 // an object; rules that return a string, number, list or null are wrapped as { value }.
 export const HELPERS = {
-  quote: (i) => quote(i),
   parseRegistration: (i) => parseRegistration(i.text, { courses: i.courses }),
   tidyChatText: (i) => ({ value: tidyChatText(i.text) }),
   amountDue: (i) => ({ value: amountDue(i.record) }),
@@ -63,10 +61,6 @@ export const HELPERS = {
   isLogoDataUrl: (i) => ({ value: isLogoDataUrl(i.value) }),
 };
 
-// The painting-quote cases were written before cases named their helper.
-// Until they are retired, a case with no "helper" is checked with "quote".
-const LEGACY_HELPER = "quote";
-
 const has = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
 
 // One text form per value, so two answers are equal only if they are the same data.
@@ -103,15 +97,19 @@ export function readCases(text) {
 }
 
 // helpers: name -> function. The self-test passes broken ones on purpose.
-export function runCases(helpers = HELPERS) {
-  let text;
-  try {
-    text = readFileSync(join(root, "cases", "cases.json"), "utf8");
-  } catch (error) {
-    return { passed: 0, total: 0, problems: [`cases/cases.json cannot be opened: ${error.message}`], results: [] };
+export function runCases(helpers = HELPERS, given = null) {
+  let cases = given;
+  if (!Array.isArray(cases)) {
+    let text;
+    try {
+      text = readFileSync(join(root, "cases", "cases.json"), "utf8");
+    } catch (error) {
+      return { passed: 0, total: 0, problems: [`cases/cases.json cannot be opened: ${error.message}`], results: [] };
+    }
+    const read = readCases(text);
+    if (read.problem) return { passed: 0, total: 0, problems: [read.problem], results: [] };
+    cases = read.cases;
   }
-  const { cases, problem } = readCases(text);
-  if (problem) return { passed: 0, total: 0, problems: [problem], results: [] };
   if (cases.length === 0) {
     return { passed: 0, total: 0, problems: ["cases/cases.json has no cases. A helper with no cases is unchecked."], results: [] };
   }
@@ -144,9 +142,9 @@ export function runCases(helpers = HELPERS) {
       fail(`${label}: "confirmedBy" is empty. Who in the business confirmed this answer?`);
       return;
     }
-    const helperName = has(c, "helper") ? c.helper : LEGACY_HELPER;
+    const helperName = c.helper;
     if (typeof helperName !== "string" || helperName.trim() === "") {
-      fail(`${label}: "helper" is empty. Which rule does this case check? Known helpers: ${known}.`);
+      fail(`${label}: "helper" is missing. Which rule does this case check? Known helpers: ${known}.`);
       return;
     }
     if (!has(helpers, helperName) || typeof helpers[helperName] !== "function") {

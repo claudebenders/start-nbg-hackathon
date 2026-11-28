@@ -42,7 +42,7 @@ export function selfTest() {
   if (findSlop("Lorem ipsum dolor sit amet").length === 0) {
     problems.push("the slop scan no longer flags filler text. The slop scan has been weakened.");
   }
-  if (findSlop("A painting quote in ten seconds.").length > 0) {
+  if (findSlop("Registration saved as SN 12.").length > 0) {
     problems.push("the slop scan flags ordinary text. It would cry wolf.");
   }
   const sample = `${BEGIN}\nfunction sample() {\n  return 1;\n}\n${END}\n`;
@@ -55,6 +55,13 @@ export function selfTest() {
   if (compareShared(sample, "function sample() {\n  return 1;\n}\n").problems.length === 0) {
     problems.push("the shared payment rules check accepts a copy without markers. The check has been weakened.");
   }
+  const allPass = Object.fromEntries(Object.keys(HELPERS).map((name) => [name, () => ({ value: 1 })]));
+  const noHelper = runCases(allPass, [{ name: "self-test: no helper", input: {}, expected: { value: 1 }, confirmedBy: "self-test" }]);
+  if (noHelper.passed !== 0 || noHelper.problems.length === 0) {
+    problems.push('a case without a "helper" field was still checked. Every case must name its helper.');
+  }
+  const fine = runCases(allPass, [{ name: "self-test: a right answer", helper: Object.keys(HELPERS)[0], input: {}, expected: { value: 1 }, confirmedBy: "self-test" }]);
+  if (fine.passed !== 1) problems.push("a case with the right answer did not pass. The case check is broken.");
   return { problems };
 }
 
