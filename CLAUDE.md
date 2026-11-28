@@ -13,7 +13,7 @@ Run it yourself before you say you are finished. A hook runs it too.
 1. A new or changed business rule starts as a case in `cases/cases.json`, with the answer
    the business owner confirmed and who confirmed it in `confirmedBy`.
 2. Run the checks and watch the new case fail.
-3. Change `site/quote.js` until every case passes.
+3. Change the rule in `site/lib/` until every case passes.
 
 ## What you must not do
 
@@ -28,7 +28,7 @@ Run it yourself before you say you are finished. A hook runs it too.
 
 ## Where things are
 
-- `site/` is what the customer sees. `site/quote.js` holds the business rules.
+- `site/` is what the customer sees. `site/lib/*.js` hold the business rules; `site/ui/` and `site/app.js` are the screens.
 - `cases/cases.json` holds the real cases and their confirmed answers.
 - `checks/` holds the checks. `checks/all.mjs` runs all of them: a self-test, the real cases,
   a comparison with the last saved cases, and the slop scan.
