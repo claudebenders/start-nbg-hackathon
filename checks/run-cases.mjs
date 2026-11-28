@@ -6,12 +6,14 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { quote } from "../site/quote.js";
-import { parseRegistration, tidyChatText } from "../site/lib/parser.js";
+import { parseRegistration, tidyChatText, joinScreenshotTexts } from "../site/lib/parser.js";
 import { amountDue, emailDecision, dailyPlan, paymentEmail } from "../site/lib/payments.js";
 import { remindersFor, markFollowedUp, googleCalendarUrl, icsText, fillTemplate, whatsappUrl, smsUrl } from "../site/lib/reminders.js";
 import { toCsv } from "../site/lib/csv.js";
 import { buildSyncPayload, fingerprint, checkScriptUrl, parseScriptReply, logToHistory, maxLogId, syncStatus } from "../site/lib/sync.js";
 import { countUnread } from "../site/lib/history.js";
+import { groupReminders, summarizeReminders, reminderGaps, followUpResult, messageValues, buildMessage, defaultMessageKind, messageLabel, emailsSentToday, icsStamp, reminderUid } from "../site/lib/agenda.js";
+import { checkNumberFormat, certificateNumber, formatLongDate, certificateSettingsProblems, buildCertificate, isLogoDataUrl } from "../site/lib/certificate.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -41,6 +43,24 @@ export const HELPERS = {
   maxLogId: (i) => ({ value: maxLogId(i.entries, i.source) }),
   syncStatus: (i) => syncStatus(i.status),
   countUnread: (i) => ({ value: countUnread(i.entries, i.lastSeen) }),
+  joinScreenshotTexts: (i) => ({ value: joinScreenshotTexts(i.texts) }),
+  groupReminders: (i) => groupReminders(i.items, i.today),
+  summarizeReminders: (i) => summarizeReminders(i.groups),
+  reminderGaps: (i) => reminderGaps(i.records, i.settings, i.today),
+  followUpResult: (i) => ({ value: followUpResult(i.prev, i.next) }),
+  messageValues: (i) => messageValues(i.record, i.settings),
+  buildMessage: (i) => buildMessage(i.record, i.kind, i.settings),
+  defaultMessageKind: (i) => ({ value: defaultMessageKind(i.record) }),
+  messageLabel: (i) => ({ value: messageLabel(i.kind, i.lang) }),
+  emailsSentToday: (i) => ({ value: emailsSentToday(i.entries, { today: i.today, offsetMinutes: i.offsetMinutes }) }),
+  icsStamp: (i) => ({ value: icsStamp(i.iso) }),
+  reminderUid: (i) => ({ value: reminderUid(i.sn, i.reminder) }),
+  checkNumberFormat: (i) => checkNumberFormat(i.format),
+  certificateNumber: (i) => certificateNumber(i.format, { sn: i.sn, completedOn: i.completedOn }),
+  formatLongDate: (i) => ({ value: formatLongDate(i.date) }),
+  certificateSettingsProblems: (i) => ({ value: certificateSettingsProblems(i.settings) }),
+  buildCertificate: (i) => buildCertificate(i.record, i.settings),
+  isLogoDataUrl: (i) => ({ value: isLogoDataUrl(i.value) }),
 };
 
 // The painting-quote cases were written before cases named their helper.
